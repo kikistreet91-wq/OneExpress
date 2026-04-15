@@ -1,0 +1,1478 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courier Dashboard - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        :root {
+            --primary-blue: #1a3a52;
+            --secondary-blue: #2c5f7f;
+            --accent-orange: #47037b;
+            --accent-green: #10b981;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f3f4f6;
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb;
+        }
+
+        body {
+            background: var(--bg-light);
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Topbar */
+        .topbar {
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.75rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 2px 8px rgba(26, 58, 82, 0.1);
+        }
+
+        .topbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: white;
+            text-decoration: none;
+        }
+
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            background: var(--accent-orange);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 0.875rem;
+        }
+
+        /* Topbar Nav */
+        .topbar-nav {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .topbar-nav a {
+            color: rgba(255, 255, 255, 0.7);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.9rem;
+            padding: 0.5rem 0;
+            border-bottom: 2px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .topbar-nav a:hover {
+            color: white;
+        }
+
+        .topbar-nav a.active {
+            color: white;
+            border-bottom-color: white;
+        }
+
+        .content-section {
+            display: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .content-section.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .profile-card, .history-card {
+            background: white;
+            border-radius: 12px;
+            padding: 2rem;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            margin-bottom: 2rem;
+        }
+
+        /* Emergency Styles */
+        .btn-emergency {
+            background: #feefef;
+            color: #ef4444;
+            border: 1.5px solid #fee2e2;
+            padding: 0.75rem 1.5rem;
+            border-radius: 10px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .btn-emergency:hover {
+            background: #fee2e2;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.1);
+        }
+
+        .status-emergency {
+            background: #fee2e2;
+            color: #b91c1c;
+            border: 1px solid #fecaca;
+        }
+
+        .emergency-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.25rem;
+            background: #ef4444;
+            color: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            margin-left: 0.5rem;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.6; }
+            100% { opacity: 1; }
+        }
+
+        /* Dashboard-specific */
+        .dashboard-container {
+            padding: 2rem 0;
+        }
+
+        .welcome-section {
+            margin-bottom: 2rem;
+        }
+
+        .welcome-section h1 {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            margin: 0 0 0.25rem 0;
+        }
+
+        .welcome-section p {
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 1.25rem;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.25rem;
+        }
+
+        .stat-info h3 {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            margin: 0 0 0.25rem 0;
+            font-weight: 500;
+        }
+
+        .stat-info .value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 0;
+        }
+
+        /* Shipment List Section */
+        .shipment-section {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            overflow: hidden;
+        }
+
+        .section-header {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-header h2 {
+            font-size: 1.1rem;
+            color: var(--primary-blue);
+            margin: 0;
+            font-weight: 600;
+        }
+
+        .shipment-list {
+            list-style: none;
+            margin: 0;
+            padding: 0;
+        }
+
+        .shipment-item {
+            padding: 1.25rem 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background 0.2s;
+        }
+
+        .shipment-item:last-child {
+            border-bottom: none;
+        }
+
+        .shipment-item:hover {
+            background: #f9fafb;
+        }
+
+        .shipment-main {
+            display: flex;
+            gap: 1rem;
+            align-items: flex-start;
+        }
+
+        .resi-tag {
+            background: #e0e7ff;
+            color: #4338ca;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .shipment-info .dest {
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 0.1rem;
+            display: block;
+        }
+
+        .shipment-info .recipient {
+            font-size: 0.875rem;
+            color: var(--text-light);
+        }
+
+        .shipment-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-status {
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            cursor: pointer;
+            border: none;
+            transition: all 0.2s;
+        }
+
+        .btn-update {
+            background: var(--accent-orange);
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #3a0264;
+        }
+
+        .btn-checkpoint {
+            background: #f3f4f6;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-checkpoint:hover {
+            background: #e5e7eb;
+        }
+
+        .latest-status {
+            font-size: 0.8rem;
+            color: var(--secondary-blue);
+            margin-top: 0.25rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+            font-style: italic;
+        }
+
+        .latest-status svg {
+            width: 12px;
+            height: 12px;
+        }
+
+
+        .status-badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .status-shipping {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        /* Modal Map */
+        .location-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-content-map {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            width: 100%;
+            max-width: 600px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #locationMap {
+            width: 100%;
+            height: 350px;
+            border-radius: 8px;
+            margin: 1rem 0;
+            background: #f3f4f6;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .btn-gps {
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-confirm {
+            background: var(--accent-green);
+            color: white;
+            border: none;
+            padding: 0.6rem 1rem;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+        }
+
+        @media (max-width: 640px) {
+            .shipment-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+
+            .shipment-actions {
+                width: 100%;
+                justify-content: flex-end;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Topbar -->
+    <header class="topbar">
+        <div class="container">
+            <a href="#" class="topbar-brand">
+                <img src="assets/logo besar.png" alt="Logo" height="40" width="80" style="object-fit: contain;">
+            </a>
+            
+            <nav class="topbar-nav">
+                <a href="#" onclick="switchTab('profil', this)" id="nav-profil">Profil</a>
+                <a href="#" onclick="switchTab('operasional', this)" id="nav-operasional" class="active">Operasional</a>
+                <a href="#" onclick="switchTab('riwayat', this)" id="nav-riwayat">Riwayat</a>
+            </nav>
+
+            <div class="user-profile" id="userProfile" onclick="toggleUserMenu()">
+                <div class="user-avatar" id="userInitial">K</div>
+                <span id="userName">Kurir Name</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+            </div>
+        </div>
+    </header>
+
+    <main class="dashboard-container">
+        <div class="container">
+            <section id="profil-section" class="content-section">
+                <div class="welcome-section">
+                    <h1>Profil Saya</h1>
+                    <p>Informasi lengkap akun dan operasional Anda.</p>
+                </div>
+                <div class="profile-card">
+                    <div style="display: flex; align-items: center; gap: 2rem; margin-bottom: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 2rem;">
+                        <div style="width: 120px; height: 120px; background: var(--accent-orange); color: white; border-radius: 20px; display: flex; align-items: center; justify-content: center; font-size: 3.5rem; font-weight: 700; box-shadow: 0 4px 12px rgba(71, 3, 123, 0.2);">
+                            <span id="profileInitial">K</span>
+                        </div>
+                        <div>
+                            <h2 style="margin: 0 0 0.5rem 0; color: var(--primary-blue); font-size: 1.75rem;" id="profileName">Kurir Name</h2>
+                            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                                <span style="background: #d1fae5; color: #065f46; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem; font-weight: 600;">Aktif</span>
+                                <span style="color: var(--text-light); font-size: 0.9rem;" id="profileRole">Courier OneExpress</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+                        <!-- Identitas Section -->
+                        <div>
+                            <h3 style="font-size: 1rem; color: var(--primary-blue); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                👤 Identitas Diri
+                            </h3>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">ID Kurir</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileID">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Tempat, Tgl Lahir</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileDOB">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Alamat</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileAddress">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Hubungi Section -->
+                        <div>
+                            <h3 style="font-size: 1rem; color: var(--primary-blue); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                📞 Kontak
+                            </h3>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Nomor Telepon</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profilePhone">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Email</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileEmail">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Username</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileUsername">-</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Operasional Section -->
+                        <div>
+                            <h3 style="font-size: 1rem; color: var(--primary-blue); margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;">
+                                🚛 Operasional
+                            </h3>
+                            <div style="display: flex; flex-direction: column; gap: 1rem;">
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Wilayah Tugas</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileArea">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Kendaraan & Plat</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileVehicle">-</div>
+                                </div>
+                                <div>
+                                    <label style="display: block; font-size: 0.75rem; color: var(--text-light); text-transform: uppercase; font-weight: 600; margin-bottom: 0.25rem;">Kapasitas</label>
+                                    <div style="font-weight: 500; color: var(--text-dark);" id="profileCapacity">-</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+                        <button class="btn-status btn-checkpoint" onclick="logout()" style="color: #ef4444; border-color: #fee2e2;">Keluar Aplikasi</button>
+                        <p style="font-size: 0.8rem; color: var(--text-light);">Versi Aplikasi: 1.2.0-stable</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Section: Operasional (Existing Dashboard) -->
+            <section id="operasional-section" class="content-section active">
+                <!-- Welcome -->
+                <section class="welcome-section">
+                    <h1>Halo, <span id="welcomeName">Kurir</span>!</h1>
+                    <p>Selamat bertugas hari ini. Jaga kesehatan dan keselamatan di jalan.</p>
+                </section>
+
+                <!-- Stats -->
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #e0e7ff; color: #4338ca;">
+                            📦
+                        </div>
+                        <div class="stat-info">
+                            <h3>Tugas Hari Ini</h3>
+                            <p class="value" id="todayTasks">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #fef3c7; color: #92400e;">
+                            🚛
+                        </div>
+                        <div class="stat-info">
+                            <h3>Sedang Dikirim</h3>
+                            <p class="value" id="inTransitTasks">0</p>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon" style="background: #d1fae5; color: #065f46;">
+                            ✅
+                        </div>
+                        <div class="stat-info">
+                            <h3>Terkirim Hari Ini</h3>
+                            <p class="value" id="deliveredToday">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Active Shipments -->
+                <section class="shipment-section">
+                    <div class="section-header">
+                        <div style="display: flex; align-items: center; gap: 1rem;">
+                            <h2>Daftar Tugas Pengiriman</h2>
+                            <button class="btn-emergency" onclick="openEmergencyModal()">
+                                🚨 DARURAT
+                            </button>
+                        </div>
+                        <button class="btn-status" style="background: #f3f4f6; color: var(--text-dark);"
+                            onclick="loadCourierData()">
+                            Refresh
+                        </button>
+                    </div>
+                    <ul class="shipment-list" id="courierShipmentList">
+                        <!-- Loaded via JS -->
+                        <li style="padding: 2rem; text-align: center; color: var(--text-light);">
+                            Memuat data...
+                        </li>
+                    </ul>
+                </section>
+            </section>
+
+            <!-- Section: Riwayat -->
+            <section id="riwayat-section" class="content-section">
+                <div class="welcome-section">
+                    <h1>Riwayat Pengiriman</h1>
+                    <p>Daftar paket yang telah berhasil Anda selesaikan.</p>
+                </div>
+
+                <!-- Filter Bar -->
+                <div class="card" style="background: white; border-radius: 12px; padding: 1.25rem; box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1); margin-bottom: 2rem; display: flex; gap: 1.5rem; align-items: flex-end; flex-wrap: wrap;">
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.5rem; font-weight: 500;">Dari Tanggal</label>
+                        <input type="date" id="historyDateStart" style="width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">
+                    </div>
+                    <div style="flex: 1; min-width: 200px;">
+                        <label style="display: block; font-size: 0.8rem; color: var(--text-light); margin-bottom: 0.5rem; font-weight: 500;">Sampai Tanggal</label>
+                        <input type="date" id="historyDateEnd" style="width: 100%; padding: 0.6rem; border: 1px solid var(--border-color); border-radius: 8px; font-family: inherit;">
+                    </div>
+                    <button class="btn-status btn-update" onclick="renderHistory()" style="padding: 0.65rem 1.5rem;">Cari Riwayat</button>
+                    <button class="btn-status btn-checkpoint" onclick="resetHistoryFilter()" style="padding: 0.65rem 1rem;">Reset</button>
+                </div>
+
+                <div class="shipment-section">
+                    <div class="section-header">
+                        <h2>Daftar Selesai</h2>
+                    </div>
+                    <ul class="shipment-list" id="historyShipmentList">
+                        <li style="padding: 2rem; text-align: center; color: var(--text-light);">
+                            Memuat riwayat...
+                        </li>
+                    </ul>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Modal Bukti Pengiriman -->
+    <div id="proofModal" class="location-modal">
+        <div class="modal-content-map" style="max-width: 500px;">
+            <h3 style="margin-top: 0; color: var(--primary-blue);">Upload Bukti Pengiriman</h3>
+            <p style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 1rem;">Silakan ambil foto atau
+                upload bukti paket telah diterima.</p>
+
+            <div id="proofPreviewContainer"
+                style="width: 100%; height: 250px; background: #f3f4f6; border-radius: 8px; border: 2px dashed #d1d5db; display: flex; align-items: center; justify-content: center; overflow: hidden; margin-bottom: 1rem;">
+                <span id="previewPlaceholder" style="color: #9ca3af; font-size: 0.875rem;">Preview foto akan muncul di
+                    sini</span>
+                <img id="proofPreview" style="display: none; width: 100%; height: 100%; object-fit: cover;">
+            </div>
+
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem;">
+                <!-- Camera Input -->
+                <label class="btn-checkpoint" style="justify-content: center; cursor: pointer; text-align: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="margin-right: 0.5rem;">
+                        <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z" />
+                        <circle cx="12" cy="13" r="4" />
+                    </svg>
+                    Kamera
+                    <input type="file" accept="image/*" capture="environment" id="cameraInput" style="display: none;"
+                        onchange="handleProofImage(this)">
+                </label>
+
+                <!-- File Input -->
+                <label class="btn-checkpoint" style="justify-content: center; cursor: pointer; text-align: center;">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="margin-right: 0.5rem;">
+                        <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                        <polyline points="17 8 12 3 7 8" />
+                        <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                    Galeri
+                    <input type="file" accept="image/*" id="fileInput" style="display: none;"
+                        onchange="handleProofImage(this)">
+                </label>
+            </div>
+
+            <div id="deliveryLocationContainer" style="background: #eff6ff; padding: 0.75rem; border-radius: 8px; border: 1.5px solid #dbeafe; margin-bottom: 1rem; display: flex; align-items: flex-start; gap: 0.5rem;">
+                <span style="font-size: 1rem;">📍</span>
+                <div style="font-size: 0.8rem; color: #1e40af; line-height: 1.4;">
+                    <strong style="display: block; font-size: 0.7rem; text-transform: uppercase; margin-bottom: 0.2rem;">Lokasi Pengiriman (Auto-GPS)</strong>
+                    <span id="deliveryLocationLabel">Mencari lokasi...</span>
+                </div>
+            </div>
+
+            <input type="text" id="recipientName" placeholder="Nama Penerima (Wajib)"
+                style="width: 100%; padding: 0.75rem; border: 1px solid var(--border-color); border-radius: 8px; margin-bottom: 1rem; box-sizing: border-box; font-family: inherit;">
+
+
+            <div class="modal-actions">
+                <button class="btn-checkpoint" onclick="closeProofModal()">Batal</button>
+                <button class="btn-confirm" id="saveProofBtn" onclick="confirmDelivered()" disabled
+                    style="opacity: 0.5; cursor: not-allowed;">Simpan & Selesai</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Posisi Saat Ini -->
+    <div id="locationModal" class="location-modal">
+        <div class="modal-content-map" style="max-width: 600px; padding: 2rem;">
+            <h3 style="margin-top: 0; color: var(--primary-blue); font-size: 1.25rem; display: flex; align-items: center; gap: 0.75rem;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/>
+                </svg>
+                Update Posisi Paket
+            </h3>
+            <p style="font-size: 0.9rem; color: var(--text-light); margin-bottom: 1.5rem;">
+                Gunakan GPS untuk mendapatkan koordinat presisi atau pilih lokasi pada peta.
+            </p>
+
+            <div id="locationMap" style="height: 350px; background: #f3f4f6; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05); border: 1px solid var(--border-color);"></div>
+            
+            <div style="background: #f8fafc; padding: 1.25rem; border-radius: 10px; border: 1.5px solid #e2e8f0; margin-bottom: 1.5rem;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+                    <div style="font-size: 0.75rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.05em;">Lokasi Terdeteksi</div>
+                    <div id="gpsStatus" style="font-size: 0.7rem; color: #94a3b8;">Tidak aktif</div>
+                </div>
+                <div id="selectedAddress" style="font-size: 0.95rem; color: var(--primary-blue); font-weight: 500; line-height: 1.5;">
+                    Klik peta atau gunakan GPS...
+                </div>
+            </div>
+
+            <div class="modal-actions" style="justify-content: space-between;">
+                <button class="btn-checkpoint" style="width: 100px; justify-content: center;" onclick="closeMapModal()">Batal</button>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button class="btn-gps" style="background: #f8fafc; color: var(--primary-blue); border: 2px solid #e2e8f0; box-shadow: none;" onclick="getCurrentGPS()">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="3"/>
+                        </svg>
+                        GPS Saya
+                    </button>
+                    <button class="btn-confirm" id="confirmLocationBtn" style="padding: 0 1.5rem; background: var(--accent-orange); color: white;" onclick="confirmLocation()" disabled>
+                        Kirim Posisi
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Darurat -->
+    <div id="emergencyModal" class="location-modal">
+        <div class="modal-content-map" style="max-width: 500px;">
+            <div style="display: flex; align-items: center; gap: 0.75rem; color: #ef4444; margin-bottom: 1rem;">
+                <span style="font-size: 1.5rem;">🚨</span>
+                <h3 style="margin: 0;">Laporan Kendala Darurat</h3>
+            </div>
+            <p style="font-size: 0.875rem; color: var(--text-light); margin-bottom: 1.5rem;">
+                Gunakan fitur ini hanya untuk kendala serius yang menghambat pengiriman. Laporan dan lokasi GPS Anda akan segera dikirim ke Admin.
+            </p>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem;">Jenis Kendala</label>
+                <select id="emergencyType" style="width: 100%; padding: 0.75rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none;">
+                    <option value="" disabled selected>Pilih jenis kendala...</option>
+                    <option value="Kecelakaan">Kecelakaan</option>
+                    <option value="Kendaraan Rusak">Kendaraan Rusak</option>
+                    <option value="Paket Hilang">Paket Hilang</option>
+                    <option value="Kendala Lainnya">Lainnya (Sebutkan)</option>
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem;">Pilih Paket Terkendala</label>
+                <select id="emergencyResi" style="width: 100%; padding: 0.75rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; font-size: 1rem; outline: none;">
+                    <!-- Populated via JS -->
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label style="display: block; font-size: 0.85rem; font-weight: 600; color: var(--text-dark); margin-bottom: 0.5rem;">Keterangan & Foto (Opsional)</label>
+                <textarea id="emergencyDesc" placeholder="Jelaskan kondisi secara singkat..." style="width: 100%; padding: 0.75rem; border: 1.5px solid var(--border-color); border-radius: 8px; font-family: inherit; min-height: 80px; margin-bottom: 1rem;"></textarea>
+                
+                <label class="btn-checkpoint" style="justify-content: center; cursor: pointer; text-align: center;">
+                    📷 Ambil/Upload Foto
+                    <input type="file" accept="image/*" capture="environment" id="emergencyPhoto" style="display: none;" onchange="handleEmergencyPhoto(this)">
+                </label>
+                <div id="emergencyPhotoPreview" style="margin-top: 1rem; display: none;">
+                    <img src="" style="width: 100%; height: 150px; object-fit: cover; border-radius: 8px;">
+                </div>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn-checkpoint" onclick="closeEmergencyModal()">Batal</button>
+                <button class="btn-confirm" onclick="submitEmergencyReport()" style="background: #ef4444; color: white; padding: 0.75rem 2rem;">Kirim Laporan</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Logout script -->
+    <script src="app.js"></script>
+    <script src="data-manager.js"></script>
+    <script>
+        // Check session
+        const user = requireRole(['kurir']);
+        if (user) {
+            const displayName = user.name || user.username;
+            document.getElementById('userName').textContent = displayName;
+            document.getElementById('welcomeName').textContent = displayName;
+            document.getElementById('userInitial').textContent = displayName.charAt(0).toUpperCase();
+        }
+
+
+
+        // Tab switching
+        function switchTab(tab, el) {
+            // Update nav active state
+            document.querySelectorAll('.topbar-nav a').forEach(a => a.classList.remove('active'));
+            el.classList.add('active');
+
+            // Update section visibility
+            document.querySelectorAll('.content-section').forEach(s => s.classList.remove('active'));
+            document.getElementById(tab + '-section').classList.add('active');
+
+            // Load data if needed
+            if (tab === 'operasional') {
+                loadCourierData();
+            } else if (tab === 'profil') {
+                loadProfileData();
+            } else if (tab === 'riwayat') {
+                renderHistory();
+            }
+        }
+
+        // Profile data population
+        function loadProfileData() {
+            // Get full courier data from data-manager if possible
+            const allKurirs = (typeof getKurirsData === 'function') ? getKurirsData() : [];
+            // Match by either ID (stored as user.username in session) or username
+            const fullData = allKurirs.find(k => k.id === user.username || k.username === user.username);
+            
+            const profileName = fullData ? fullData.shortName : (user.name || user.username);
+            const profileInitial = profileName.charAt(0).toUpperCase();
+            
+            document.getElementById('profileName').textContent = profileName;
+            document.getElementById('profileInitial').textContent = profileInitial;
+            document.getElementById('profileRole').textContent = fullData ? `Kurir - ${fullData.outlet}` : 'Courier OneExpress';
+            document.getElementById('profileID').textContent = fullData ? fullData.id : '-';
+            document.getElementById('profileUsername').textContent = user.username;
+
+            // New fields
+            if (fullData) {
+                document.getElementById('profileDOB').textContent = fullData.dob || '-';
+                document.getElementById('profileAddress').textContent = fullData.address || '-';
+                document.getElementById('profilePhone').textContent = fullData.phone || '-';
+                document.getElementById('profileEmail').textContent = fullData.email || '-';
+                document.getElementById('profileArea').textContent = fullData.area || '-';
+                document.getElementById('profileVehicle').textContent = `${fullData.vehicleType || '-'} (${fullData.vehiclePlate || '-'})`;
+                document.getElementById('profileCapacity').textContent = fullData.capacity || '-';
+            }
+        }
+
+        // History rendering
+        function renderHistory() {
+            const shipments = getShipments();
+            const startDate = document.getElementById('historyDateStart').value;
+            const endDate = document.getElementById('historyDateEnd').value;
+
+            let historyShipments = shipments.filter(s =>
+                s.courier === user.username && s.status === 'terkirim'
+            );
+
+            // Filter by date if selected
+            if (startDate || endDate) {
+                historyShipments = historyShipments.filter(s => {
+                    if (!s.proofOfDelivery || !s.proofOfDelivery.date) return false;
+                    const deliveryDate = new Date(s.proofOfDelivery.date);
+                    deliveryDate.setHours(0, 0, 0, 0);
+
+                    if (startDate) {
+                        const start = new Date(startDate);
+                        start.setHours(0, 0, 0, 0);
+                        if (deliveryDate < start) return false;
+                    }
+
+                    if (endDate) {
+                        const end = new Date(endDate);
+                        end.setHours(23, 59, 59, 999);
+                        if (deliveryDate > end) return false;
+                    }
+
+                    return true;
+                });
+            }
+
+            const historyList = document.getElementById('historyShipmentList');
+            
+            if (historyShipments.length === 0) {
+                historyList.innerHTML = '<li style="padding: 2rem; text-align: center; color: var(--text-light);">Tidak ditemukan riwayat pengiriman untuk kriteria tersebut.</li>';
+                return;
+            }
+
+            // Sort by date descending
+            historyShipments.sort((a, b) => {
+                const dateA = a.proofOfDelivery ? new Date(a.proofOfDelivery.date) : new Date(0);
+                const dateB = b.proofOfDelivery ? new Date(b.proofOfDelivery.date) : new Date(0);
+                return dateB - dateA;
+            });
+
+            historyList.innerHTML = historyShipments.map(s => {
+                const deliveryDate = s.proofOfDelivery ? new Date(s.proofOfDelivery.date).toLocaleString('id-ID', {
+                    day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit'
+                }) : '-';
+
+                return `
+                <li class="shipment-item">
+                    <div class="shipment-main">
+                        <div class="resi-tag" style="background: #dcfce7; color: #166534;">${s.resiNumber}</div>
+                        <div class="shipment-info">
+                            <span class="dest">${s.receiverCity || s.destination}</span>
+                            <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem;">${[s.receiverDistrict, s.receiverSubDistrict].filter(Boolean).join(', ')}</div>
+                            <span class="recipient">Diterima oleh: <strong>${s.proofOfDelivery ? s.proofOfDelivery.recipient : '-'}</strong></span>
+                            <div class="latest-status" style="color: var(--text-light); font-style: normal; margin-top: 0.5rem;">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+                                </svg>
+                                ${deliveryDate}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="shipment-actions" style="flex-direction: column; align-items: flex-end;">
+                        <span class="status-badge" style="background: #d1fae5; color: #065f46;">TERKIRIM</span>
+                        <a href="detail-pengiriman.html?resi=${s.resiNumber}" class="latest-status" style="margin-top: 0.5rem; color: var(--accent-orange); text-decoration: underline;">Detail Paket</a>
+                    </div>
+                </li>
+                `;
+            }).join('');
+        }
+
+        function resetHistoryFilter() {
+            document.getElementById('historyDateStart').value = '';
+            document.getElementById('historyDateEnd').value = '';
+            renderHistory();
+        }
+
+        // Load specific courier data
+        function loadCourierData() {
+            // Auto sync status based on workload
+            if (typeof syncCourierOperationalStatus === 'function') {
+                syncCourierOperationalStatus();
+            }
+            
+            const shipments = getShipments();
+
+            // Filter by assigned courier and active status
+            const activeShipments = shipments.filter(s =>
+                s.courier === user.username && s.status !== 'terkirim'
+            );
+            const deliveredShipments = shipments.filter(s =>
+                s.courier === user.username && s.status === 'terkirim'
+            );
+
+            // Update stats
+            document.getElementById('todayTasks').textContent = activeShipments.length;
+            document.getElementById('inTransitTasks').textContent = activeShipments.filter(s => s.status === 'transit').length;
+            document.getElementById('deliveredToday').textContent = deliveredShipments.length;
+
+            const listElement = document.getElementById('courierShipmentList');
+            if (activeShipments.length === 0) {
+                listElement.innerHTML = '<li style="padding: 2rem; text-align: center; color: var(--text-light);">Tidak ada tugas pengiriman aktif untuk Anda.</li>';
+                return;
+            }
+
+            listElement.innerHTML = activeShipments.map(s => {
+                const latestHistory = s.history && s.history.length > 0 ? s.history[s.history.length - 1] : null;
+
+                return `
+                <li class="shipment-item">
+                    <div class="shipment-main">
+                        <div class="resi-tag">${s.resiNumber}</div>
+                        <div class="shipment-info">
+                            <span class="dest">${s.receiverCity || s.destination}</span>
+                            <div style="font-size: 0.75rem; color: #64748b; margin-bottom: 0.25rem;">${[s.receiverDistrict, s.receiverSubDistrict].filter(Boolean).join(', ')}</div>
+                            <span class="recipient">Kepada: ${s.receiver.name}</span>
+                            ${latestHistory ? `
+                                <div class="latest-status">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                                        <circle cx="12" cy="10" r="3"/>
+                                    </svg>
+                                    ${latestHistory.status} (${latestHistory.location})
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                    <div class="shipment-actions">
+                        <span class="status-badge ${s.status === 'transit' ? 'status-shipping' : (s.status === 'darurat' ? 'status-emergency' : '')}">
+                            ${s.status === 'pending' ? 'MENUNGGU' : (s.status === 'darurat' ? '🚨 DARURAT' : 'DALAM PERJALANAN')}
+                        </span>
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            ${s.status !== 'darurat' ? `
+                                <button class="btn-status btn-update" onclick="updateShipmentStatus('${s.resiNumber}')">
+                                    ${s.status === 'pending' ? 'Pick Up' : 'Kirim'}
+                                </button>
+                            ` : `
+                                <button class="btn-status btn-checkpoint" disabled style="opacity: 0.7;">Penanganan Admin</button>
+                            `}
+                            ${s.status === 'transit' ? `
+                                <button class="btn-status btn-checkpoint" onclick="addCheckpoint('${s.resiNumber}')">
+                                    Posisi Saat Ini
+                                </button>
+                            ` : ''}
+                        </div>
+                    </div>
+                </li>
+            `;
+            }).join('');
+
+        }
+
+        function updateShipmentStatus(resi) {
+            const shipments = getShipments();
+            const index = shipments.findIndex(s => s.resiNumber === resi);
+
+            if (index === -1) return;
+
+            const currentStatus = shipments[index].status;
+            let nextStatus = '';
+            let confirmMsg = '';
+
+            if (currentStatus === 'pending') {
+                if (confirm('Konfirmasi ambil paket (Pick Up)?')) {
+                    shipments[index].status = 'transit';
+
+                    if (!shipments[index].history) shipments[index].history = [];
+                    
+                    // Determine tracking location (recipient city for local delivery)
+                    const destParts = (shipments[index].destination || "").split(',');
+                    const recipientCity = destParts[destParts.length - 1].trim();
+                    const trackingLocation = recipientCity ? `Outlet OneExpress ${recipientCity}` : (shipments[index].origin || 'Kantor Pusat');
+
+                    shipments[index].history.push({
+                        date: new Date().toLocaleString('id-ID'),
+                        status: 'Paket sedang dikirim oleh kurir',
+                        location: trackingLocation
+                    });
+
+                    saveShipments(shipments);
+                    loadCourierData();
+                    alert('Status berhasil diperbarui!');
+                }
+            } else if (currentStatus === 'transit') {
+                openProofModal(resi);
+            }
+        }
+
+        let selectedProofImage = null;
+        async function openProofModal(resi) {
+            activeResi = resi;
+            selectedProofImage = null;
+            selectedLocation.address = "Mencari lokasi...";
+            document.getElementById('deliveryLocationLabel').textContent = "Mencari lokasi...";
+            
+            document.getElementById('proofPreview').style.display = 'none';
+            document.getElementById('previewPlaceholder').style.display = 'block';
+            document.getElementById('recipientName').value = '';
+            document.getElementById('saveProofBtn').disabled = true;
+            document.getElementById('saveProofBtn').style.opacity = "0.5";
+            document.getElementById('proofModal').style.display = 'flex';
+
+            // Auto-detect location for delivery
+            if (navigator.geolocation) {
+                navigator.geolocation.getCurrentPosition(async (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    try {
+                        const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                        const data = await response.json();
+                        selectedLocation.address = data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                        document.getElementById('deliveryLocationLabel').textContent = selectedLocation.address;
+                    } catch (err) {
+                        selectedLocation.address = `Posisi: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                        document.getElementById('deliveryLocationLabel').textContent = selectedLocation.address;
+                    }
+                }, (err) => {
+                    document.getElementById('deliveryLocationLabel').textContent = "Gagal mendapatkan lokasi GPS.";
+                }, { enableHighAccuracy: true });
+            }
+        }
+
+        function closeProofModal() {
+            document.getElementById('proofModal').style.display = 'none';
+        }
+
+        function handleProofImage(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function (e) {
+                    selectedProofImage = e.target.result;
+                    const preview = document.getElementById('proofPreview');
+                    preview.src = selectedProofImage;
+                    preview.style.display = 'block';
+                    document.getElementById('previewPlaceholder').style.display = 'none';
+                    checkProofValidity();
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function checkProofValidity() {
+            const recipient = document.getElementById('recipientName').value.trim();
+            const btn = document.getElementById('saveProofBtn');
+            if (selectedProofImage && recipient) {
+                btn.disabled = false;
+                btn.style.opacity = "1";
+                btn.style.cursor = "pointer";
+            } else {
+                btn.disabled = true;
+                btn.style.opacity = "0.5";
+                btn.style.cursor = "not-allowed";
+            }
+        }
+
+        document.getElementById('recipientName').addEventListener('input', checkProofValidity);
+
+        function confirmDelivered() {
+            const recipient = document.getElementById('recipientName').value.trim();
+            if (!selectedProofImage || !recipient) return;
+
+            const shipments = getShipments();
+            const index = shipments.findIndex(s => s.resiNumber === activeResi);
+
+            if (index === -1) return;
+
+            shipments[index].status = 'terkirim';
+            shipments[index].proofOfDelivery = {
+                image: selectedProofImage,
+                recipient: recipient,
+                date: new Date().toISOString(),
+                courier: user.username
+            };
+
+            // Add history record
+            if (!shipments[index].history) shipments[index].history = [];
+            
+            // Use GPS address if available, otherwise fallback to destination city
+            const finalLocation = (selectedLocation && selectedLocation.address && selectedLocation.address !== "Mencari lokasi...") 
+                ? selectedLocation.address 
+                : shipments[index].destination;
+
+            shipments[index].history.push({
+                date: new Date().toLocaleString('id-ID'),
+                status: '✅ Paket telah diterima oleh ' + recipient,
+                location: finalLocation
+            });
+
+            saveShipments(shipments);
+            closeProofModal();
+            loadCourierData();
+
+            if (window.refreshDashboard) refreshDashboard();
+            alert('Paket berhasil terkirim!');
+        }
+
+        let map, marker, activeResi;
+        let selectedLocation = { lat: 0, lng: 0, address: "" };
+
+        function addCheckpoint(resi) {
+            activeResi = resi;
+            document.getElementById('locationModal').style.display = 'flex';
+            
+            // UI reset
+            const btn = document.getElementById('confirmLocationBtn');
+            btn.disabled = true;
+            btn.style.opacity = "0.5";
+            document.getElementById('gpsStatus').textContent = "Pilih lokasi atau klik GPS Saya";
+            document.getElementById('gpsStatus').style.color = "#94a3b8";
+
+            // Wait for modal to display before initializing map
+            setTimeout(() => {
+                if (!map) {
+                    map = L.map('locationMap').setView([-7.9666, 112.6326], 13); // Default Malang
+                    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                        attribution: '&copy; OpenStreetMap'
+                    }).addTo(map);
+
+                    map.on('click', function (e) {
+                        updateMarker(e.latlng.lat, e.latlng.lng, 'manual');
+                    });
+                } else {
+                    map.invalidateSize();
+                }
+            }, 100);
+        }
+
+        function closeMapModal() {
+            document.getElementById('locationModal').style.display = 'none';
+        }
+
+        async function updateMarker(lat, lng, source = 'manual') {
+            if (!marker) {
+                marker = L.marker([lat, lng], { draggable: true }).addTo(map);
+                marker.on('dragend', function() {
+                    const pos = marker.getLatLng();
+                    updateMarker(pos.lat, pos.lng, 'manual');
+                });
+            } else {
+                marker.setLatLng([lat, lng]);
+            }
+
+            selectedLocation.lat = lat;
+            selectedLocation.lng = lng;
+
+            const statusEl = document.getElementById('gpsStatus');
+            const addrEl = document.getElementById('selectedAddress');
+            const confirmBtn = document.getElementById('confirmLocationBtn');
+
+            addrEl.textContent = "Mendapatkan alamat...";
+            statusEl.textContent = source === 'gps' ? "📡 Akurat (GPS)" : "📍 Pin manual";
+            statusEl.style.color = source === 'gps' ? "#10b981" : "#3b82f6";
+            
+            try {
+                const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&zoom=18&addressdetails=1`);
+                const data = await response.json();
+                
+                selectedLocation.address = data.display_name || `${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                addrEl.textContent = selectedLocation.address;
+
+                // Enable confirm button
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = "1";
+            } catch (err) {
+                selectedLocation.address = `Posisi: ${lat.toFixed(6)}, ${lng.toFixed(6)}`;
+                addrEl.textContent = selectedLocation.address;
+                confirmBtn.disabled = false;
+                confirmBtn.style.opacity = "1";
+            }
+        }
+
+        function getCurrentGPS() {
+            if (!navigator.geolocation) {
+                alert('GPS tidak didukung di browser ini.');
+                return;
+            }
+
+            const statusEl = document.getElementById('gpsStatus');
+            statusEl.textContent = "⌛ Mencari sinyal GPS...";
+            statusEl.style.color = "#f59e0b";
+
+            navigator.geolocation.getCurrentPosition(
+                (pos) => {
+                    const lat = pos.coords.latitude;
+                    const lng = pos.coords.longitude;
+                    map.setView([lat, lng], 16);
+                    updateMarker(lat, lng, 'gps');
+                },
+                (err) => {
+                    alert('Gagal mengambil lokasi GPS. Pastikan izin lokasi aktif atau pilih manual pada peta.');
+                    statusEl.textContent = "❌ GPS Gagal";
+                    statusEl.style.color = "#ef4444";
+                },
+                { enableHighAccuracy: true, timeout: 5000 }
+            );
+        }
+
+        function confirmLocation() {
+            if (!activeResi || !selectedLocation.address) return;
+
+            const shipments = getShipments();
+            const index = shipments.findIndex(s => s.resiNumber === activeResi);
+
+            if (index === -1) return;
+
+            // Generate precise timestamp
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
+            
+            // Add history record
+            if (!shipments[index].history) shipments[index].history = [];
+            shipments[index].history.push({
+                date: now.toLocaleString('id-ID'),
+                status: '📍 Posisi Terkini: ' + selectedLocation.address,
+                location: selectedLocation.address.split(',')[0], // City/Area
+                timestamp: now.getTime()
+            });
+
+            saveShipments(shipments);
+            closeMapModal();
+            loadCourierData();
+
+            showNotification('Posisi paket berhasil diperbarui!', 'success');
+        }
+
+        // --- Emergency Feature Logic ---
+
+        function openEmergencyModal() {
+            const shipments = getShipments();
+            const activeShipments = shipments.filter(s => s.courier === user.username && s.status !== 'terkirim');
+            
+            const select = document.getElementById('emergencyResi');
+            select.innerHTML = '<option value="all">Semua Paket yang Dibawa</option>';
+            activeShipments.forEach(s => {
+                select.innerHTML += `<option value="${s.resiNumber}">${s.resiNumber} - ${s.destination}</option>`;
+            });
+
+            document.getElementById('emergencyModal').style.display = 'flex';
+        }
+
+        function closeEmergencyModal() {
+            document.getElementById('emergencyModal').style.display = 'none';
+        }
+
+        let emergencyPhotoBase64 = null;
+        function handleEmergencyPhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    emergencyPhotoBase64 = e.target.result;
+                    const preview = document.getElementById('emergencyPhotoPreview');
+                    preview.querySelector('img').src = emergencyPhotoBase64;
+                    preview.style.display = 'block';
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        async function submitEmergencyReport() {
+            const type = document.getElementById('emergencyType').value;
+            const resi = document.getElementById('emergencyResi').value;
+            const desc = document.getElementById('emergencyDesc').value;
+
+            if (!type) {
+                alert('Silakan pilih jenis kendala!');
+                return;
+            }
+
+            // Get Current GPS (mock or real)
+            let currentLoc = "Lokasi tidak terdeteksi";
+            try {
+                // If map is already initialized, use its marker or center
+                if (selectedLocation && selectedLocation.address) {
+                    currentLoc = selectedLocation.address;
+                }
+            } catch(e) {}
+
+            const shipments = getShipments();
+            const emergencyData = {
+                type: type,
+                resi: resi,
+                description: desc,
+                photo: emergencyPhotoBase64,
+                courier: user.username,
+                location: currentLoc,
+                timestamp: new Date().toISOString()
+            };
+
+            // Update shipment statuses to 'darurat'
+            let affectedCount = 0;
+            shipments.forEach(s => {
+                if (s.courier === user.username && (resi === 'all' || s.resiNumber === resi)) {
+                    s.status = 'darurat';
+                    if (!s.history) s.history = [];
+                    s.history.push({
+                        date: new Date().toLocaleString('id-ID'),
+                        status: `🚨 DARURAT: ${type}`,
+                        location: currentLoc
+                    });
+                    s.emergencyReport = emergencyData;
+                    affectedCount++;
+                }
+            });
+
+            if (affectedCount > 0) {
+                saveShipments(shipments);
+                
+                // 1. Save to central emergency logs
+                const emergencies = JSON.parse(localStorage.getItem('oneexpress_emergencies') || '[]');
+                emergencies.push(emergencyData);
+                localStorage.setItem('oneexpress_emergencies', JSON.stringify(emergencies));
+
+                // 2. CREATE ADMIN NOTIFICATION MESSAGE
+                const adminMessages = JSON.parse(localStorage.getItem('oneexpress_messages') || '[]');
+                const newEmergencyMsg = {
+                    id: 'EMG-' + Date.now(),
+                    name: `KURIR: ${user.name}`,
+                    email: user.username + '@oneexpress.com',
+                    phone: user.phone || '08123456789',
+                    subject: `🚨 DARURAT: Kendala ${type} (${resi})`,
+                    message: `LAPORAN DARURAT DARI KURIR ${user.name.toUpperCase()}!\n\nJenis Kendala: ${type}\nResi Terkait: ${resi}\nLokasi: ${currentLoc}\nKeterangan: ${desc || 'Tidak ada keterangan tambahan.'}\n\nMohon segera tindak lanjut untuk penugasan ulang atau bantuan armada.`,
+                    timestamp: new Date().toISOString(),
+                    read: false,
+                    type: 'emergency'
+                };
+                adminMessages.push(newEmergencyMsg);
+                localStorage.setItem('oneexpress_messages', JSON.stringify(adminMessages));
+
+                alert('Laporan darurat telah dikirim. Pesan prioritas telah sampai ke Admin.');
+                closeEmergencyModal();
+                loadCourierData();
+            } else {
+
+                alert('Gagal mengirim laporan. Tidak ada paket aktif yang ditemukan.');
+            }
+        }
+
+        // --- Automatic 5-Day Emergency Check ---
+        function checkAutoEmergency() {
+            const shipments = getShipments();
+            let changed = false;
+            const now = new Date();
+
+            shipments.forEach(s => {
+                if (s.status !== 'terkirim' && s.status !== 'darurat' && s.createdDate) {
+                    const createdDate = new Date(s.createdDate);
+                    const diffTime = Math.abs(now - createdDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+                    if (diffDays >= 5) {
+                        s.status = 'darurat';
+                        if (!s.history) s.history = [];
+                        s.history.push({
+                            date: now.toLocaleString('id-ID'),
+                            status: '🚨 SISTEM: Darurat (Keterlambatan >5 Hari)',
+                            location: 'Automated Check'
+                        });
+                        changed = true;
+                    }
+                }
+            });
+
+            if (changed) {
+                saveShipments(shipments);
+                loadCourierData();
+            }
+        }
+
+        function toggleUserMenu() {
+            if (confirm('Apakah Anda ingin keluar?')) {
+                logout();
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('oneexpress_auth');
+            window.location.href = 'index.html';
+        }
+
+        // Initial load
+        window.onload = function() {
+            loadCourierData();
+            checkAutoEmergency();
+        };
+    </script>
+</body>
+
+</html>

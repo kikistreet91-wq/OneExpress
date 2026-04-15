@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Keuangan - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* Topbar Premium Sync */
+        .topbar {
+            background: var(--primary-blue);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .topbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .topbar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .topbar-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topbar-nav a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .topbar-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent-orange);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .topbar-nav a:hover::after,
+        .topbar-nav a.active::after {
+            width: 24px;
+        }
+
+        .topbar-nav a.active {
+            background: rgba(255, 255, 255, 0.18);
+            font-weight: 600;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-orange);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <div class="container">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <img src="assets/logo besar.png" alt="OneExpress Logo" width="80" height="48" style="object-fit: contain;">
+                </div>
+                <nav class="topbar-nav">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="operasional.html">Operasional</a>
+                    <a href="data-outlet.html" class="active">Data</a>
+                    <a href="laporan.html">Laporan</a>
+                    <a href="pengaturan.html">Pengaturan Sistem</a>
+                </nav>
+            </div>
+            <div class="topbar-right">
+                <div class="notification-icon" id="notifBtn" onclick="window.location.href='dashboard.html#messages'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-badge" id="notifBadge">0</span>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <span id="userName">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="layout-with-sidebar">
+        <aside class="sidebar">
+            <ul class="sidebar-menu">
+                <li><a href="data-outlet.html">Outlet</a></li>
+                <li><a href="data-kurir.html">Kurir</a></li>
+                <li><a href="data-pengiriman.html">Pengiriman</a></li>
+                <li><a href="data-keuangan.html" class="active">Keuangan</a></li>
+                <li><a href="data-outlet.html?view=pesan">Pesan Customer</a></li>
+            </ul>
+        </aside>
+        <main class="main-content-area" id="mainContentArea">
+            <div class="page-header-section">
+                <h1 class="page-title">Keuangan</h1>
+                <p class="page-subtitle">Modul keuangan sedang dalam pengembangan</p>
+            </div>
+        </main>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="data-manager.js"></script>
+    <script>
+        requireRole(['admin']);
+        document.addEventListener('DOMContentLoaded', async () => {
+            const user = requireAuth();
+            if(user) {
+                document.getElementById('userName').textContent = user.role === 'admin' ? 'Admin' : 'Kurir';
+                document.getElementById('userAvatar').textContent = user.role === 'admin' ? 'A' : 'K';
+            }
+            
+            // Badge Update
+            updateNotifBadge();
+            setInterval(updateNotifBadge, 5000);
+
+            const container = document.getElementById('mainContentArea');
+            await renderKeuanganView(container);
+        });
+
+        function updateNotifBadge() {
+            const messages = JSON.parse(localStorage.getItem('oneexpress_messages') || '[]');
+            const unread = messages.filter(m => !m.read).length;
+            const badge = document.getElementById('notifBadge');
+            if(unread > 0) {
+                badge.textContent = unread;
+                badge.style.display = 'block';
+            } else {
+                badge.style.display = 'none';
+            }
+        }
+    </script>
+</body>
+</html>

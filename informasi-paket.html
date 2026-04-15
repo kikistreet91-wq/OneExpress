@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Informasi Paket - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background: #f5f5f5;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Topbar Styles */
+        .topbar {
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.75rem 0;
+            box-shadow: 0 2px 8px rgba(26, 58, 82, 0.1);
+        }
+
+        .topbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .menu-toggle {
+            background: none;
+            border: none;
+            color: white;
+            cursor: pointer;
+            padding: 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 4px;
+            transition: background 0.2s ease;
+        }
+
+        .menu-toggle:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            background: linear-gradient(135deg, var(--primary-blue), var(--secondary-blue));
+            color: white;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .hero-section h1 {
+            font-size: 2rem;
+            margin: 0 0 0.5rem 0;
+        }
+
+        .hero-section p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+            margin: 0 0 2rem 0;
+        }
+
+        .search-box {
+            max-width: 600px;
+            margin: 0 auto;
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .search-box input {
+            flex: 1;
+            padding: 0.85rem 1.25rem;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .search-box button {
+            background: var(--accent-orange);
+            color: white;
+            border: none;
+            padding: 0.85rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .search-box button:hover {
+            background: #e55a28;
+        }
+
+        /* Tabs */
+        .tabs-container {
+            background: white;
+            border-bottom: 1px solid #e5e7eb;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 1.5rem;
+        }
+
+        .tab {
+            padding: 1rem 1.5rem;
+            background: none;
+            border: none;
+            color: #6b7280;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+            font-size: 0.95rem;
+        }
+
+        .tab:hover {
+            color: var(--primary-blue);
+            background: #f9fafb;
+        }
+
+        .tab.active {
+            color: var(--primary-blue);
+            border-bottom-color: var(--accent-orange);
+            font-weight: 600;
+        }
+
+        /* Content */
+        .content-section {
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+        }
+
+        .result-card {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            padding: 2rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 1.5rem;
+        }
+
+        .resi-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .status-badge {
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-transit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 1.25rem;
+            border-radius: 6px;
+        }
+
+        .info-card h4 {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin: 0 0 0.75rem 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card .name {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.35rem;
+        }
+
+        .info-card .detail {
+            color: #6b7280;
+            font-size: 0.875rem;
+            margin-bottom: 0.25rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 1.75rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2.5rem;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+        }
+
+        .timeline-status {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-location {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #6b7280;
+        }
+
+        .empty-state svg {
+            width: 80px;
+            height: 80px;
+            margin-bottom: 1.5rem;
+            opacity: 0.3;
+        }
+
+        .empty-state h3 {
+            font-size: 1.25rem;
+            color: #374151;
+            margin-bottom: 0.5rem;
+        }
+
+        .empty-state p {
+            font-size: 0.95rem;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="container">
+            <div class="topbar-left">
+                <button class="menu-toggle" onclick="window.location.href='index.html'">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                </button>
+                <div class="topbar-brand">
+                    <img src="assets/logo besar.png" alt="OneExpress Logo" width="80" height="48"
+                        style="object-fit: contain;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <div class="hero-section">
+        <div class="container">
+            <h1>Lacak Paket Anda</h1>
+            <p>Masukkan nomor resi untuk melacak status pengiriman</p>
+            <div class="search-box">
+                <input type="text" id="resiInput" placeholder="Masukkan nomor resi..."
+                    onkeypress="if(event.key==='Enter') searchPackage()">
+                <button onclick="searchPackage()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        style="display: inline; vertical-align: middle; margin-right: 0.5rem;">
+                        <circle cx="11" cy="11" r="8" />
+                        <path d="M21 21l-4.35-4.35" />
+                    </svg>
+                    Lacak
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-container">
+        <div class="tabs">
+            <button class="tab active" onclick="window.location.href='informasi-paket.html'">Informasi Paket</button>
+            <button class="tab" onclick="window.location.href='lacak-outlet.html'">Lacak Outlet</button>
+            <button class="tab" onclick="window.location.href='cek-ongkir.html'">Cek Ongkir</button>
+        </div>
+    </div>
+
+    <!-- Content -->
+    <div class="content-section">
+        <div id="resultContainer">
+            <div class="result-card">
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path
+                            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                    </svg>
+                    <h3>Masukkan Nomor Resi</h3>
+                    <p>Gunakan kolom pencarian di atas untuk melacak paket Anda</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="tracking.js"></script>
+
+    <script>
+        // Check URL parameter
+        const urlParams = new URLSearchParams(window.location.search);
+        const resiParam = urlParams.get('resi');
+
+        if (resiParam) {
+            document.getElementById('resiInput').value = resiParam;
+            searchPackage();
+        }
+
+        function searchPackage() {
+            const resiNumber = document.getElementById('resiInput').value.trim();
+
+            if (!resiNumber) {
+                alert('Masukkan nomor resi!');
+                return;
+            }
+
+            // Get shipment data
+            const shipments = getShipments();
+            const shipment = shipments.find(s => s.resiNumber === resiNumber);
+
+            const resultContainer = document.getElementById('resultContainer');
+
+            if (!shipment) {
+                resultContainer.innerHTML = `
+                    <div class="result-card">
+                        <div class="empty-state">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="12" cy="12" r="10"/>
+                                <line x1="12" y1="8" x2="12" y2="12"/>
+                                <line x1="12" y1="16" x2="12.01" y2="16"/>
+                            </svg>
+                            <h3>Paket Tidak Ditemukan</h3>
+                            <p>Nomor resi <strong>${resiNumber}</strong> tidak ditemukan dalam sistem</p>
+                        </div>
+                    </div>
+                `;
+                return;
+            }
+
+            // Display result
+            const statusClass = shipment.status === 'terkirim' ? 'status-delivered' :
+                shipment.status === 'transit' ? 'status-transit' : 'status-pending';
+            const statusText = shipment.status === 'terkirim' ? 'Terkirim' :
+                shipment.status === 'transit' ? 'Dalam Perjalanan' : 'Menunggu';
+
+            resultContainer.innerHTML = `
+                <div class="result-card">
+                    <div class="result-header">
+                        <div class="resi-number">${shipment.resiNumber}</div>
+                        <span class="status-badge ${statusClass}">${statusText}</span>
+                    </div>
+
+                    <div class="info-grid">
+                        <div class="info-card">
+                            <h4>Pengirim</h4>
+                            <div class="name">${shipment.sender.name}</div>
+                            <div class="detail">${shipment.sender.phone}</div>
+                            <div class="detail">${shipment.sender.address}</div>
+                        </div>
+                        <div class="info-card">
+                            <h4>Penerima</h4>
+                            <div class="name">${shipment.receiver.name}</div>
+                            <div class="detail">${shipment.receiver.phone}</div>
+                            <div class="detail">${shipment.receiver.address}</div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 2rem; margin-bottom: 2rem; padding: 1.25rem; background: #fff; border: 1px solid #e5e7eb; border-radius: 8px;">
+                        <div style="flex: 1;">
+                            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-bottom: 0.25rem;">Berat Aktual</div>
+                            <div style="font-weight: 600; color: var(--primary-blue);">${shipment.weight} kg</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-bottom: 0.25rem;">Berat Volumetrik</div>
+                            <div style="font-weight: 600; color: var(--primary-blue);">${shipment.volumetricWeight || (shipment.dimensions ? calculateVolumetricWeight(shipment.dimensions.l, shipment.dimensions.w, shipment.dimensions.h).toFixed(2) : '-')} kg</div>
+                        </div>
+                        <div style="flex: 1;">
+                            <div style="font-size: 0.75rem; color: #6b7280; font-weight: 600; text-transform: uppercase; margin-bottom: 0.25rem;">Layanan</div>
+                            <div style="font-weight: 600; color: var(--primary-blue);">${(shipment.serviceType || shipment.service || 'Reguler').toUpperCase()}</div>
+                        </div>
+                    </div>
+
+                    <h3 style="font-size: 1.1rem; font-weight: 600; color: var(--primary-blue); margin-bottom: 1.25rem;">Riwayat Pengiriman</h3>
+                    <div class="timeline">
+                        ${[...shipment.history].reverse().map((item, index) => `
+                            <div class="timeline-item">
+                                <div class="timeline-dot" style="${index === 0 ? 'background: #1a3a52; box-shadow: 0 0 0 4px rgba(26, 58, 82, 0.2);' : ''}"></div>
+                                <div class="timeline-content" style="${index === 0 ? 'border-left: 4px solid var(--primary-blue);' : ''}">
+                                    <div class="timeline-date">${item.date}</div>
+                                    <div class="timeline-status" style="${index === 0 ? 'color: var(--primary-blue);' : ''}">${item.status}</div>
+                                    <div class="timeline-location">${item.location}${item.recipient ? ' - Diterima oleh: ' + item.recipient : ''}</div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+
+                </div>
+            `;
+        }
+    </script>
+</body>
+
+</html>

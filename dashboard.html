@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard Admin - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a3a52;
+            --secondary-blue: #2c5f7f;
+            --accent-orange: #ff6b35;
+            --accent-green: #10b981;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(26, 58, 82, 0.1);
+            --shadow-md: 0 4px 6px rgba(26, 58, 82, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        /* Topbar refinement is now in styles.css */
+
+        /* Layout */
+        .layout-with-sidebar {
+            display: flex;
+            min-height: calc(100vh - 70px);
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem 20px;
+            gap: 2rem;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            flex-shrink: 0;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .sidebar-menu li a {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+
+        .sidebar-menu li a:hover {
+            background: #f8fafc;
+            color: var(--primary-blue);
+        }
+
+        .sidebar-menu li a.active {
+            background: #eff6ff;
+            color: var(--primary-blue);
+            font-weight: 600;
+            border-left-color: var(--primary-blue);
+        }
+
+        /* Main Content Area */
+        .main-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .page-header-section {
+            margin-bottom: 2rem;
+        }
+
+        .page-title {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 0 0 0.5rem 0;
+        }
+
+        .page-subtitle {
+            color: var(--text-light);
+            margin: 0;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2.5rem;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-card .label {
+            font-size: 0.875rem;
+            color: var(--text-light);
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+
+        .stat-card .value {
+            font-size: 2.25rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+        }
+
+        .stat-card.featured {
+            grid-column: span 2;
+            background: linear-gradient(135deg, var(--primary-blue) 0%, #2c5f7f 100%);
+            color: white;
+            border: none;
+        }
+
+        .stat-card.featured .label {
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-card.featured .value {
+            color: white;
+            font-size: 2.5rem;
+        }
+
+        /* Table Section */
+        .recent-section {
+            background: white;
+            padding: 1.75rem;
+            border-radius: 12px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid var(--border-color);
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-header h2 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 0;
+        }
+
+        .search-container {
+            position: relative;
+            width: 300px;
+        }
+
+        .search-container input {
+            width: 100%;
+            padding: 0.6rem 1rem 0.6rem 2.5rem;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 0.9rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-container input:focus {
+            border-color: var(--primary-blue);
+        }
+
+        .search-container svg {
+            position: absolute;
+            left: 0.75rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-light);
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 1rem;
+            background: #f8fafc;
+            color: var(--text-light);
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95rem;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            padding: 0.35rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .notification-icon {
+
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .notification-icon:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+            background: var(--accent-orange);
+            color: white;
+            font-size: 0.65rem;
+            font-weight: 700;
+            min-width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 2px solid var(--primary-blue);
+            box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+        }
+
+        /* Notification Dropdown */
+
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: 0;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            display: none;
+            margin-top: 1rem;
+            z-index: 1001;
+            overflow: hidden;
+            border: 1px solid var(--border-color);
+            color: var(--text-dark);
+        }
+
+        .notification-dropdown.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .notif-header {
+            padding: 1rem 1.25rem;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notif-header h4 {
+            font-size: 1rem;
+            margin: 0;
+            color: var(--primary-blue);
+        }
+
+        .notif-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .notif-item {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .notif-item:hover {
+            background: #f8fafc;
+        }
+
+        .notif-item.unread {
+            background: #eff6ff;
+        }
+
+        .notif-item-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 0.25rem;
+        }
+
+        .notif-item-msg {
+            font-size: 0.8rem;
+            color: var(--text-light);
+            line-height: 1.4;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+            white-space: normal;
+        }
+
+        .notif-item-time {
+            font-size: 0.7rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .modal-header {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .modal-header h3 {
+            margin: 0;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+
+        .modal-body {
+            padding: 1.5rem;
+        }
+
+        .msg-info-row {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .msg-info-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            font-weight: 600;
+        }
+
+        .msg-info-value {
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .msg-content-box {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #334155;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+            overflow-wrap: break-word;
+        }
+
+
+        .modal-footer {
+            padding: 1.25rem 1.5rem;
+            background: #f8fafc;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .btn-reply-wa, .btn-reply-email {
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: white;
+        }
+
+        .btn-reply-wa { background: #25d366; }
+        .btn-reply-email { background: #3b82f6; }
+
+        @media (max-width: 992px) {
+            .layout-with-sidebar {
+                flex-direction: column;
+            }
+            .sidebar {
+                width: 100%;
+            }
+            .sidebar-menu {
+                display: flex;
+                flex-wrap: wrap;
+            }
+            .sidebar-menu li {
+                flex: 1;
+                min-width: 150px;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+    <header class="topbar">
+        <div class="container">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <img src="assets/logo besar.png" alt="OneExpress Logo" width="80" height="48"
+                        style="object-fit: contain;">
+                </div>
+                <nav class="topbar-nav">
+                    <a href="dashboard.html" class="active">Dashboard</a>
+                    <a href="operasional.html">Operasional</a>
+                    <a href="data-outlet.html">Data</a>
+                    <a href="laporan.html">Laporan</a>
+                    <a href="pengaturan.html">Sistem</a>
+                </nav>
+            </div>
+            <div class="topbar-right">
+                <div class="notification-icon" id="notifBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-badge" id="notifBadge">0</span>
+
+                    <div class="notification-dropdown" id="notifDropdown">
+
+                        <div class="notif-header">
+                            <h4>Notifikasi</h4>
+                            <span id="unreadCount" style="font-size: 0.75rem; color: #64748b;">0 pesan baru</span>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <!-- Messages loaded via JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <span id="userName">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Keluar</button>
+            </div>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- Dashboard Page Header -->
+        <div class="dashboard-page-header">
+            <div class="title-group">
+                <h1>Dashboard</h1>
+                <p>Selamat Datang, Admin</p>
+            </div>
+            <div style="display: flex; gap: 0.75rem; align-items: center;">
+                <select id="timeRangeFilter" class="header-filter-select">
+                    <option value="today">Hari Ini</option>
+                    <option value="week">Minggu Ini</option>
+                    <option value="month">Bulan Ini</option>
+                    <option value="all" selected>Semua Waktu</option>
+                </select>
+                <input type="text" class="header-search-box" placeholder="Cari Resi...">
+            </div>
+        </div>
+
+        <!-- 4 Stats Cards Row -->
+        <div class="stats-row-minimal">
+            <div class="card-minimal">
+                <div class="icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
+                        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+                        <line x1="12" y1="22.08" x2="12" y2="12"></line>
+                    </svg>
+                </div>
+                <div class="card-label">Total Paket</div>
+                <div class="card-value" id="totalPackages">0</div>
+            </div>
+            <div class="card-minimal">
+                <div class="icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="10"></circle>
+                        <polyline points="12 6 12 12 16 14"></polyline>
+                    </svg>
+                </div>
+                <div class="card-label">Belum Dikirim</div>
+                <div class="card-value" id="pendingPackages">0</div>
+            </div>
+            <div class="card-minimal">
+                <div class="icon-wrapper">
+                    <!-- Shipping Icon -->
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <rect x="1" y="3" width="15" height="13"></rect>
+                        <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+                        <circle cx="5.5" cy="18.5" r="2.5"></circle>
+                        <circle cx="18.5" cy="18.5" r="2.5"></circle>
+                    </svg>
+                </div>
+                <div class="card-label">Sedang Dikirim</div>
+                <div class="card-value" id="transitPackages">0</div>
+            </div>
+            <div class="card-minimal">
+                <div class="icon-wrapper">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                        <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                </div>
+                <div class="card-label">Terkirim</div>
+                <div class="card-value" id="deliveredPackages">0</div>
+            </div>
+        </div>
+
+        <!-- Intro Banner Section -->
+        <!-- Intro Banner Section -->
+        <div class="dashboard-intro-banner">
+            <div class="banner-logo-container">
+                <div class="logo-accent-bg">
+                    <img src="assets/logo besar.png" alt="OneExpress" width="120" style="object-fit: contain;">
+                </div>
+            </div>
+            <div class="banner-slider-container">
+                <div class="banner-slide active">
+                    <p><span class="slider-accent">OneExpress</span> merupakan layanan pengiriman barang yang dirancang untuk memberikan kemudahan, kecepatan, dan keamanan dalam proses distribusi paket. Nama <span class="slider-accent">ONE</span> merupakan singkatan dari <span class="highlight-blue">Outstanding National Expedition Express</span>, yang mencerminkan komitmen perusahaan dalam menghadirkan layanan ekspedisi nasional yang unggul dan terpercaya.</p>
+                </div>
+                <div class="banner-slide">
+                    <p><span class="slider-accent">OneExpress</span> hadir sebagai solusi pengiriman modern yang memanfaatkan <span class="slider-accent">sistem digital</span> untuk mengelola proses pengiriman barang secara lebih terorganisir dan efisien. Setiap proses mulai dari pendataan paket hingga pelacakan status dapat dilakukan dengan lebih mudah dan <span class="slider-accent">transparan</span>.</p>
+                </div>
+                <div class="banner-slide">
+                    <p>Saat ini, OneExpress memiliki jaringan luas dengan <span class="slider-accent">514 outlet</span> yang tersebar di seluruh Indonesia, menjangkau berbagai kota dan wilayah. Didukung oleh <span class="slider-accent">2.570 kurir profesional</span>, kami siap mengantarkan paket Anda dengan cepat, aman, dan tepat waktu.</p>
+                </div>
+
+                <div class="slider-dots">
+                    <div class="dot active"></div>
+                    <div class="dot"></div>
+                    <div class="dot"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid Layout for Messages and Quick Menu -->
+        <div class="dashboard-grid-layout">
+            <div class="grid-box-custom">
+                <h3>Pesan Terbaru</h3>
+                <div id="latestMessagesBrief">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="grid-box-custom">
+                <h3>Menu Cepat</h3>
+                <div class="quick-action-menu-list">
+                    <a href="form-pengiriman.html" class="btn-menu-action with-icon">
+                        <div class="icon-slot">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <line x1="12" y1="5" x2="12" y2="19"></line>
+                                <line x1="5" y1="12" x2="19" y2="12"></line>
+                            </svg>
+                        </div>
+                        Buat Pengiriman
+                    </a>
+                    <a href="operasional.html" class="btn-menu-action with-icon">
+                        <div class="icon-slot">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <circle cx="11" cy="11" r="8"></circle>
+                                <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                            </svg>
+                        </div>
+                        Lacak Paket
+                    </a>
+                    <a href="laporan.html?tab=pesan" class="btn-menu-action with-icon">
+                        <div class="icon-slot">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+                            </svg>
+                        </div>
+                        Pesan
+                    </a>
+                    <a href="laporan.html" class="btn-menu-action with-icon">
+                        <div class="icon-slot">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2.5">
+                                <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+                                <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+                            </svg>
+                        </div>
+                        Riwayat Pengiriman
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Full Width Shipments Box -->
+        <div class="full-box-section">
+            <h3>Pengiriman Terbaru</h3>
+            <div class="table-container">
+                <table id="recentShipmentsTable">
+                    <thead>
+                        <tr>
+                            <th>No. Resi</th>
+                            <th>Asal</th>
+                            <th>Tujuan</th>
+                            <th>Tracking Terakhir</th>
+                        </tr>
+
+                    </thead>
+                    <tbody id="recentShipmentsBody">
+                        <!-- Loaded via dashboard.js -->
+                        <tr>
+                            <td colspan="3" style="text-align: center; padding: 2rem; color: #94a3b8;">
+                                Memuat data pengiriman...
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Message Modal Overlay (Legacy but useful for script) -->
+    <div id="msgModal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Detail Pesan Masuk</h3>
+                <span class="close" onclick="closeMsgModal()">&times;</span>
+            </div>
+            <div class="modal-body" id="msgModalBody"></div>
+            <div class="modal-footer" id="msgModalFooter"></div>
+        </div>
+    </div>
+
+    <script src="data-manager.js"></script>
+    <script src="app.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+        // Ensure authentication
+        requireRole(['admin']);
+    </script>
+</body>
+</html>

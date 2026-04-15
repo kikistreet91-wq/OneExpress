@@ -1,0 +1,1699 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Operasional - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #1a3a52;
+            --secondary-blue: #2c5f7f;
+            --accent-orange: #ff6b35;
+            --accent-green: #10b981;
+            --text-dark: #1f2937;
+            --text-light: #6b7280;
+            --bg-light: #f8fafc;
+            --bg-white: #ffffff;
+            --border-color: #e5e7eb;
+            --shadow-sm: 0 1px 3px rgba(26, 58, 82, 0.1);
+            --shadow-md: 0 4px 6px rgba(26, 58, 82, 0.1);
+        }
+
+        body {
+            background-color: var(--bg-light);
+            font-family: 'Poppins', sans-serif;
+            margin: 0;
+            color: var(--text-dark);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Topbar refinement is now in styles.css */
+
+        /* Message Modal */
+        .msg-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .msg-modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 0;
+            border-radius: 16px;
+            width: 500px;
+            max-width: 90%;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            animation: modalFadeIn 0.3s ease;
+        }
+
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .msg-modal-header {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .msg-modal-header h3 {
+            margin: 0;
+            color: var(--primary-blue);
+            font-size: 1.2rem;
+        }
+
+        .msg-modal-body {
+            padding: 1.5rem;
+        }
+
+        .msg-info-row {
+            margin-bottom: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.25rem;
+        }
+
+        .msg-info-label {
+            font-size: 0.75rem;
+            color: #64748b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            font-weight: 600;
+        }
+
+        .msg-info-value {
+            font-size: 0.95rem;
+            color: #1e293b;
+            font-weight: 500;
+        }
+
+        .msg-content-box {
+            background: #f1f5f9;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-top: 1rem;
+            font-size: 0.9rem;
+            color: #334155;
+            line-height: 1.6;
+            white-space: pre-wrap;
+        }
+
+        .msg-modal-footer {
+            padding: 1.25rem 1.5rem;
+            background: #f8fafc;
+            border-top: 1px solid #e5e7eb;
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+        }
+
+        .btn-close-modal {
+            background: #f1f5f9;
+            color: #475569;
+            border: none;
+            padding: 0.6rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Layout */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 250px 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem 0;
+            min-width: 0;
+            /* Prevent grid blowout */
+        }
+
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            height: fit-content;
+            position: sticky;
+            top: 90px;
+            overflow: hidden;
+        }
+
+        .sidebar-title {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin: 0;
+            padding: 1.25rem 1.5rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .sidebar-menu {
+            display: flex;
+            flex-direction: column;
+            padding: 0.5rem 0;
+        }
+
+        .sidebar-item {
+            padding: 1rem 1.5rem;
+            text-decoration: none;
+            color: var(--primary-blue);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 500;
+            font-size: 0.95rem;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-item:hover {
+            background: #f8f9fa;
+            border-left-color: var(--accent-orange);
+        }
+
+        .sidebar-item.active {
+            background: #e8f4ff;
+            color: var(--primary-blue);
+            border-left-color: var(--primary-blue);
+            font-weight: 600;
+        }
+
+        .sidebar-item svg {
+            width: 20px;
+            height: 20px;
+            flex-shrink: 0;
+        }
+
+        /* Main Content Area */
+        .main-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            min-width: 0;
+            overflow: hidden;
+        }
+
+        .view-section {
+            display: none;
+        }
+
+        .view-section.active {
+            display: block;
+        }
+
+        /* Assignment Specific Styles */
+        .assignment-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin-top: 1.5rem;
+        }
+
+        .assignment-panel {
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            max-height: 700px;
+        }
+
+        .panel-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin: 0;
+        }
+
+        .scrollable-list {
+            overflow-y: auto;
+            flex-grow: 1;
+            padding-right: 0.5rem;
+        }
+
+        .scrollable-list::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .scrollable-list::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+
+        .assignment-card {
+            padding: 1rem;
+            border: 1px solid #f3f4f6;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            position: relative;
+        }
+
+        .assignment-card:hover {
+            border-color: var(--primary-blue);
+            background: #f8fafc;
+        }
+
+        .assignment-card.selected {
+            border-color: var(--primary-blue);
+            background: #eef2ff;
+            box-shadow: 0 0 0 2px rgba(26, 58, 82, 0.1);
+        }
+
+        .card-resi {
+            font-weight: 700;
+            color: var(--primary-blue);
+            font-size: 0.9rem;
+            display: block;
+            margin-bottom: 0.25rem;
+        }
+
+        .card-dest {
+            font-size: 0.85rem;
+            color: #4b5563;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .card-service {
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            padding: 0.2rem 0.5rem;
+            border-radius: 4px;
+            background: #f1f5f9;
+            color: #475569;
+        }
+
+        .courier-card {
+            padding: 1rem;
+            border: 1px solid #f3f4f6;
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.2s ease;
+        }
+
+        .courier-card:hover {
+            background: #f9fafb;
+        }
+
+        .courier-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.2rem;
+        }
+
+        .courier-name {
+            font-weight: 600;
+            color: #1f2937;
+            font-size: 0.95rem;
+        }
+
+        .courier-area {
+            font-size: 0.8rem;
+            color: #6b7280;
+        }
+
+        .courier-stats {
+            display: flex;
+            gap: 0.75rem;
+            margin-top: 0.4rem;
+        }
+
+        .stat-badge {
+            font-size: 0.75rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+
+        .btn-assign {
+            padding: 0.5rem 1rem;
+            background: var(--primary-blue);
+            color: white;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-assign:hover {
+            background: #0f2a3d;
+        }
+
+        .btn-assign:disabled {
+            background: #e5e7eb;
+            color: #9ca3af;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100%;
+            padding: 2rem;
+            text-align: center;
+            color: #6b7280;
+        }
+
+        .empty-state svg {
+            width: 48px;
+            height: 48px;
+            color: #d1d5db;
+            margin-bottom: 1rem;
+        }
+
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .content-title {
+            font-size: 1.5rem;
+            color: var(--primary-blue);
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .btn-add {
+            background: var(--primary-blue);
+            color: white;
+            padding: 0.65rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.95rem;
+        }
+
+        .btn-add:hover {
+            background: #0f2a3d;
+            box-shadow: 0 2px 8px rgba(26, 58, 82, 0.3);
+        }
+
+        /* Filters */
+        .filters {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            padding: 1.25rem;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .filter-group {
+            flex: 1;
+            min-width: 220px;
+        }
+
+        .filter-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+            color: #374151;
+            font-size: 0.875rem;
+        }
+
+        .filter-group input,
+        .filter-group select {
+            width: 100%;
+            padding: 0.65rem 0.85rem;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            background: white;
+            transition: border-color 0.2s ease;
+        }
+
+        .filter-group input:focus,
+        .filter-group select:focus {
+            outline: none;
+            border-color: var(--primary-blue);
+            box-shadow: 0 0 0 3px rgba(26, 58, 82, 0.1);
+        }
+
+        /* Table */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .data-table thead {
+            background: #f8f9fa;
+            border-bottom: 2px solid #e5e7eb;
+        }
+
+        .data-table th {
+            padding: 0.85rem 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #374151;
+            font-size: 0.85rem;
+            background: #f8f9fa;
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+
+        .data-table td {
+            padding: 1rem;
+            border-bottom: 1px solid #f3f4f6;
+            color: #1f2937;
+        }
+
+        .data-table tbody tr {
+            transition: background-color 0.15s ease;
+        }
+
+        .data-table tbody tr:hover {
+            background: #f9fafb;
+        }
+
+        .data-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-action {
+            padding: 0.4rem 0.85rem;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .btn-detail {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .btn-detail:hover {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-edit {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .btn-edit:hover {
+            background: #f59e0b;
+            color: white;
+        }
+
+        .btn-delete {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .btn-delete:hover {
+            background: #ef4444;
+            color: white;
+        }
+
+
+        /* Status Badges */
+        .status-badge {
+            padding: 0.35rem 0.85rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-transit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .status-darurat {
+            background: #ffe4e6;
+            color: #be123c;
+            border: 1px solid #fecdd3;
+            animation: alert-pulse 2s infinite;
+        }
+
+        @keyframes alert-pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(190, 18, 60, 0.4);
+            }
+
+            70% {
+                box-shadow: 0 0 0 10px rgba(190, 18, 60, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(190, 18, 60, 0);
+            }
+        }
+
+        .emergency-banner {
+            background: #be123c;
+            color: white;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            animation: pulse-red 2s infinite;
+        }
+
+        @keyframes pulse-red {
+            0% {
+                background-color: #be123c;
+            }
+
+            50% {
+                background-color: #991b1b;
+            }
+
+            100% {
+                background-color: #be123c;
+            }
+        }
+
+        /* Responsive Table Scroll */
+        .table-container {
+            width: 100%;
+            overflow-x: auto;
+            overflow-y: auto;
+            max-height: 500px;
+            /* Fixed height for dedicated vertical scroll */
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            background: white;
+            scrollbar-width: thin;
+            scrollbar-color: #cbd5e1 transparent;
+            position: relative;
+        }
+
+
+        .table-container::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+
+        .table-container::-webkit-scrollbar-thumb {
+            background-color: #cbd5e1;
+            border-radius: 3px;
+        }
+
+        /* Location Detection Enhancement */
+        .location-detect-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 0.75rem;
+            background: #e0f2fe;
+            color: #0369a1;
+            border-radius: 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid #bae6fd;
+            margin-top: 0.5rem;
+        }
+
+        .location-detect-badge:hover {
+            background: #bae6fd;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .location-icon-btn {
+            background: #f1f5f9;
+            color: #475569;
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            cursor: pointer;
+            border: none;
+        }
+
+        .location-icon-btn:hover {
+            background: var(--primary-blue);
+            color: white;
+            transform: scale(1.1);
+        }
+
+        .region-tag {
+            font-size: 0.7rem;
+            background: #f1f5f9;
+            color: #64748b;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .assignment-card .card-dest {
+            cursor: default;
+            position: relative;
+        }
+    </style>
+</head>
+
+<body>
+    <header class="topbar">
+        <div class="container">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <img src="assets/logo besar.png" alt="OneExpress Logo" width="80" height="48"
+                        style="object-fit: contain;">
+                </div>
+                <nav class="topbar-nav">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="operasional.html" class="active">Operasional</a>
+                    <a href="data-outlet.html">Data</a>
+                    <a href="laporan.html">Laporan</a>
+                    <a href="pengaturan.html">Sistem</a>
+                </nav>
+            </div>
+            <div class="topbar-right">
+                <div class="notification-icon" id="notifBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-badge" id="notifBadge">0</span>
+
+                    <div class="notification-dropdown" id="notifDropdown" style="display: none;">
+                        <div class="notif-header">
+                            <h4>Notifikasi</h4>
+                            <span id="unreadCount" style="font-size: 0.75rem; color: #64748b;">0 pesan baru</span>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <!-- Messages loaded via JS -->
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <span id="userName">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Keluar</button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Message Modal -->
+    <div id="msgModal" class="msg-modal">
+        <div class="msg-modal-content">
+            <div class="msg-modal-header">
+                <h3>Detail Pesan Masuk</h3>
+                <span class="close-msg" style="cursor: pointer; font-size: 1.5rem; color: #94a3b8;"
+                    onclick="closeMsgModal()">&times;</span>
+            </div>
+            <div class="msg-modal-body" id="msgModalBody">
+                <!-- Content loaded via JS -->
+            </div>
+            <div class="msg-modal-footer" id="msgModalFooter">
+                <!-- Buttons loaded via JS -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Layout -->
+    <div class="container">
+        <div class="main-layout">
+            <!-- Sidebar -->
+            <aside class="sidebar">
+                <h3 class="sidebar-title">Menu Operasional</h3>
+                <nav class="sidebar-menu">
+                    <a href="#" class="sidebar-item active" onclick="switchView('shipments', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+                        </svg>
+                        Daftar Pengiriman
+                    </a>
+                    <a href="informasi-paket.html" class="sidebar-item">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <path d="M21 21l-4.35-4.35" />
+                        </svg>
+                        Lacak Paket
+                    </a>
+                    <a href="#" class="sidebar-item" onclick="switchView('assignment', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                            <circle cx="9" cy="7" r="4" />
+                            <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                            <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                        </svg>
+                        Penugasan Kurir
+                    </a>
+                    <a href="#" class="sidebar-item" onclick="switchView('bukti', this)">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                            <polyline points="14 2 14 8 20 8" />
+                            <line x1="16" y1="13" x2="8" y2="13" />
+                            <line x1="16" y1="17" x2="8" y2="17" />
+                            <polyline points="10 9 9 9 8 9" />
+                        </svg>
+                        Bukti Pengiriman
+                    </a>
+                </nav>
+            </aside>
+
+            <!-- Main Content -->
+            <main class="main-content">
+                <div id="view-shipments" class="view-section active">
+                    <div class="content-header">
+                        <h1 class="content-title">Daftar Pengiriman</h1>
+                        <button class="btn-add" onclick="window.location.href='form-pengiriman.html'">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="12" y1="5" x2="12" y2="19" />
+                                <line x1="5" y1="12" x2="19" y2="12" />
+                            </svg>
+                            Buat Pengiriman
+                        </button>
+                    </div>
+
+                    <!-- Filters -->
+                    <div
+                        style="margin-bottom: 1.5rem; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 1rem;">
+                        <div class="filters" style="margin-bottom: 0; flex: 1;">
+                            <div class="filter-group">
+                                <label>Cari resi, pengirim, penerima...</label>
+                                <input type="text" id="searchInput" placeholder="Cari..." onkeyup="filterShipments()">
+                            </div>
+                            <div class="filter-group">
+                                <label>Status</label>
+                                <select id="statusFilter" onchange="filterShipments()">
+                                    <option value="">Semua Status</option>
+                                    <option value="pending">Menunggu</option>
+                                    <option value="transit">Dalam Pengiriman</option>
+                                    <option value="terkirim">Selesai</option>
+                                    <option value="darurat">Darurat</option>
+                                </select>
+                            </div>
+                            <div class="filter-group">
+                                <label>Filter Tanggal</label>
+                                <input type="date" id="dateFilter" onchange="filterShipments()">
+                            </div>
+                        </div>
+                        <div id="currentDateDisplay"
+                            style="color: #64748b; font-size: 0.85rem; font-weight: 600; padding: 0.5rem 1rem; background: #f1f5f9; border-radius: 8px; border-left: 3px solid var(--primary-blue);">
+                            <!-- Loaded via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Data Table -->
+                    <div class="table-container">
+                        <table class="data-table" id="shipmentsTable">
+                            <thead>
+                                <tr>
+                                    <th>No. Resi</th>
+                                    <th>Pengirim</th>
+                                    <th>Penerima</th>
+                                    <th>Tujuan</th>
+                                    <th>Tanggal</th>
+                                    <th>Total</th>
+                                    <th>Status</th>
+                                    <th>Kurir</th>
+                                    <th>Aksi</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <!-- Data will be loaded here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Assignment View -->
+                <div id="view-assignment" class="view-section">
+                    <div class="content-header">
+                        <h1 class="content-title">Penugasan Kurir</h1>
+                        <p style="color: #6b7280; margin-top: 0.5rem;">Tugaskan kurir untuk paket yang menunggu
+                            pengiriman.</p>
+                    </div>
+
+                    <div class="assignment-container">
+                        <!-- Left Panel: Pending Shipments -->
+                        <div class="assignment-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">Paket Belum Ditugaskan</h3>
+                                <span id="pendingCount" class="status-badge status-pending">0</span>
+                            </div>
+                            <div class="scrollable-list" id="pendingShipmentsList">
+                                <!-- Pending shipments will be loaded here -->
+                            </div>
+                        </div>
+
+                        <!-- Right Panel: Available Couriers -->
+                        <div class="assignment-panel">
+                            <div class="panel-header">
+                                <h3 class="panel-title">Kurir Tersedia</h3>
+                                <div style="font-size: 0.8rem; color: #6b7280;" id="matchedAreaLabel">Pilih paket untuk
+                                    melihat kurir</div>
+                            </div>
+                            <div class="scrollable-list" id="availableCouriersList">
+                                <div class="empty-state">
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                                        <circle cx="9" cy="7" r="4" />
+                                        <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                                    </svg>
+                                    <p>Pilih paket dari daftar di sebelah kiri untuk melihat rekomendasi kurir yang
+                                        sesuai.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Proof of Delivery View -->
+                <div id="view-bukti" class="view-section">
+                    <div class="content-header">
+                        <h1 class="content-title">Bukti Pengiriman (POD)</h1>
+                        <p style="color: #6b7280; margin-top: 0.5rem;">Daftar bukti foto pengiriman yang telah
+                            diselesaikan oleh kurir.</p>
+                    </div>
+
+                    <div class="filters">
+                        <div class="filter-group" style="flex: 1;">
+                            <label>Cari Resi atau Penerima...</label>
+                            <input type="text" id="proofSearchInput" placeholder="Cari..." onkeyup="loadProofView()">
+                        </div>
+                    </div>
+
+                    <div id="proofGallery"
+                        style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; margin-top: 1rem;">
+                        <!-- Proof items will be loaded here -->
+                    </div>
+                </div>
+
+            </main>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="data-manager.js"></script>
+    <script src="tracking.js"></script>
+    <script src="dashboard.js"></script>
+    <script>
+        // Check authentication
+        const user = requireAuth();
+        let selectedShipmentResi = null;
+
+        if (user) {
+            document.getElementById('userName').textContent = user.role === 'admin' ? 'Admin' : 'Kurir';
+            document.getElementById('userAvatar').textContent = user.role === 'admin' ? 'A' : 'K';
+        }
+
+        // View Switcher
+        function switchView(viewId, element) {
+            // Update Sidebar UI
+            document.querySelectorAll('.sidebar-item').forEach(item => item.classList.remove('active'));
+            element.classList.add('active');
+
+            // Toggle Sections
+            document.querySelectorAll('.view-section').forEach(section => section.classList.remove('active'));
+            document.getElementById(`view-${viewId}`).classList.add('active');
+
+            // Load View Data
+            if (viewId === 'shipments') loadShipments();
+            if (viewId === 'assignment') loadAssignmentView();
+            if (viewId === 'bukti') loadProofView();
+        }
+
+        // --- BUKTI PENGIRIMAN VIEW ---
+        function loadProofView() {
+            const shipments = getShipments();
+            const searchTerm = document.getElementById('proofSearchInput')?.value.toLowerCase() || '';
+
+            const proofShipments = shipments.filter(s =>
+                s.status === 'terkirim' && s.proofOfDelivery &&
+                (!searchTerm || s.resiNumber.toLowerCase().includes(searchTerm) || s.proofOfDelivery.recipient.toLowerCase().includes(searchTerm))
+            );
+
+            const gallery = document.getElementById('proofGallery');
+
+            if (proofShipments.length === 0) {
+                gallery.innerHTML = `
+                    <div style="grid-column: 1/-1; text-align: center; padding: 4rem; background: #f9fafb; border-radius: 12px; border: 2px dashed #e5e7eb; color: #6b7280;">
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="margin-bottom: 1rem; opacity: 0.5;">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/>
+                        </svg>
+                        <p>Belum ada bukti pengiriman yang diunggah.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            gallery.innerHTML = proofShipments.sort((a, b) => new Date(b.proofOfDelivery.date) - new Date(a.proofOfDelivery.date)).map(s => `
+                <div style="background: white; border: 1px solid #e5e7eb; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.05); transition: transform 0.2s;" onmouseover="this.style.transform='translateY(-4px)'" onmouseout="this.style.transform='translateY(0)'">
+                    <div style="height: 200px; width: 100%; overflow: hidden; background: #f3f4f6; cursor: pointer;" onclick="showImageFull('${s.proofOfDelivery.image}')">
+                        <img src="${s.proofOfDelivery.image}" style="width: 100%; height: 100%; object-fit: cover;">
+                    </div>
+                    <div style="padding: 1rem;">
+                        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+                            <span style="font-weight: 700; color: var(--primary-blue); font-size: 0.9rem;">${s.resiNumber}</span>
+                            <span style="font-size: 0.75rem; color: #10b981; font-weight: 600; background: #d1fae5; padding: 0.1rem 0.5rem; border-radius: 4px;">TERKIRIM</span>
+                        </div>
+                        <div style="font-size: 0.85rem; margin-bottom: 0.25rem;">
+                            <strong style="color: #4b5563;">Penerima:</strong> ${s.proofOfDelivery.recipient}
+                        </div>
+                        <div style="font-size: 0.85rem; margin-bottom: 0.25rem;">
+                            <strong style="color: #4b5563;">Kurir:</strong> ${s.proofOfDelivery.courier}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.75rem; display: flex; align-items: center; gap: 0.3rem;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            ${formatDate(s.proofOfDelivery.date)}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function showImageFull(src) {
+            // Simple full screen image modal
+            const modal = document.createElement('div');
+            modal.style.cssText = 'position:fixed; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.9); z-index:9999; display:flex; align-items:center; justify-content:center; cursor:pointer;';
+            modal.innerHTML = `<img src="${src}" style="max-width:90%; max-height:90%; border-radius:8px; box-shadow:0 0 20px rgba(0,0,0,0.5);">`;
+            modal.onclick = () => modal.remove();
+            document.body.appendChild(modal);
+        }
+
+        // --- SHIPMENT LIST VIEW ---
+
+        function loadShipments() {
+            // Auto sync courier status based on active shipments
+            if (typeof syncCourierOperationalStatus === 'function') {
+                syncCourierOperationalStatus();
+            }
+
+            const shipments = getShipments();
+            const tbody = document.querySelector('#shipmentsTable tbody');
+
+            if (shipments.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 3rem; color: #6b7280;">
+                            <p style="font-size: 1.1rem; margin-bottom: 1rem;">Belum ada data pengiriman</p>
+                            <button class="btn-add" onclick="window.location.href='form-pengiriman.html'">
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <line x1="12" y1="5" x2="12" y2="19"/>
+                                    <line x1="5" y1="12" x2="19" y2="12"/>
+                                </svg>
+                                Buat Pengiriman Pertama
+                            </button>
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = shipments.map(shipment => {
+                const statusClass = shipment.status === 'terkirim' ? 'status-delivered' :
+                    shipment.status === 'transit' ? 'status-transit' : 'status-pending';
+                const statusText = shipment.status === 'terkirim' ? 'Terkirim' :
+                    shipment.status === 'transit' ? 'Dalam Perjalanan' : 'Menunggu';
+
+                const dateStr = typeof formatDate === 'function' ? formatDate(shipment.createdDate) : new Date(shipment.createdDate).toLocaleString('id-ID');
+
+                return `
+                    <tr>
+                        <td><strong>${shipment.resiNumber}</strong></td>
+                        <td>${shipment.sender.name}</td>
+                        <td>${shipment.receiver.name}</td>
+                        <td>
+                            <div style="font-weight: 600; color: var(--primary-blue);">${shipment.receiverCity || shipment.destination}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">${[shipment.receiverDistrict, shipment.receiverSubDistrict].filter(Boolean).join(', ')}</div>
+                        </td>
+                        <td>${dateStr}</td>
+                        <td>${formatCurrency(shipment.totalCost)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${getKurirName(shipment.courier) || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-detail" onclick="viewDetail('${shipment.resiNumber}')">Detail</button>
+                                ${user.role === 'admin' ? `
+                                    <button class="btn-action btn-edit" onclick="editShipment('${shipment.resiNumber}')">Edit</button>
+                                    <button class="btn-action btn-delete" onclick="deleteShipment('${shipment.resiNumber}')">Hapus</button>
+                                ` : ''}
+                            </div>
+                        </td>
+
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function filterShipments() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const statusFilter = document.getElementById('statusFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+
+            const shipments = getShipments();
+            const filtered = shipments.filter(shipment => {
+                const matchesSearch = !searchTerm ||
+                    shipment.resiNumber.toLowerCase().includes(searchTerm) ||
+                    shipment.sender.name.toLowerCase().includes(searchTerm) ||
+                    shipment.receiver.name.toLowerCase().includes(searchTerm);
+
+                const matchesStatus = !statusFilter || shipment.status === statusFilter;
+
+                // Date filter matches YYYY-MM-DD
+                let matchesDate = true;
+                if (dateFilter) {
+                    const sDate = new Date(shipment.createdDate).toISOString().split('T')[0];
+                    matchesDate = sDate === dateFilter;
+                }
+
+                return matchesSearch && matchesStatus && matchesDate;
+            });
+
+            const tbody = document.querySelector('#shipmentsTable tbody');
+
+            if (filtered.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="9" style="text-align: center; padding: 2rem; color: #6b7280;">
+                            Tidak ada data yang sesuai dengan filter
+                        </td>
+                    </tr>
+                `;
+                return;
+            }
+
+            tbody.innerHTML = filtered.map(shipment => {
+                const statusClass = shipment.status === 'terkirim' ? 'status-delivered' :
+                    shipment.status === 'transit' ? 'status-transit' :
+                        (shipment.status === 'darurat' ? 'status-darurat' : 'status-pending');
+
+                const statusText = shipment.status === 'terkirim' ? 'Terkirim' :
+                    shipment.status === 'transit' ? 'Dalam Perjalanan' :
+                        (shipment.status === 'darurat' ? '🚨 DARURAT' : 'Menunggu');
+
+                const dateStr = typeof formatDate === 'function' ? formatDate(shipment.createdDate) : new Date(shipment.createdDate).toLocaleString('id-ID');
+
+                return `
+                    <tr>
+                        <td><strong>${shipment.resiNumber}</strong></td>
+                        <td>${shipment.sender.name}</td>
+                        <td>${shipment.receiver.name}</td>
+                        <td>
+                            <div style="font-weight: 600; color: var(--primary-blue);">${shipment.receiverCity || shipment.destination}</div>
+                            <div style="font-size: 0.75rem; color: #64748b;">${[shipment.receiverDistrict, shipment.receiverSubDistrict].filter(Boolean).join(', ')}</div>
+                        </td>
+                        <td>${dateStr}</td>
+                        <td>${formatCurrency(shipment.totalCost)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${getKurirName(shipment.courier) || '-'}</td>
+                        <td>
+                            <div class="action-buttons">
+                                <button class="btn-action btn-detail" onclick="viewDetail('${shipment.resiNumber}')">Detail</button>
+                                ${user.role === 'admin' ? `
+                                    <button class="btn-action btn-edit" onclick="editShipment('${shipment.resiNumber}')">Edit</button>
+                                    <button class="btn-action btn-delete" onclick="deleteShipment('${shipment.resiNumber}')">Hapus</button>
+                                ` : ''}
+                            </div>
+                        </td>
+
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // --- ASSIGNMENT VIEW LOGIC ---
+
+        function loadAssignmentView() {
+            const shipments = getShipments();
+            // Show both pending AND darurat for assignment
+            const pending = shipments.filter(s => s.status === 'pending' || s.status === 'darurat');
+            const emergencies = shipments.filter(s => s.status === 'darurat');
+
+            const listEl = document.getElementById('pendingShipmentsList');
+            const countEl = document.getElementById('pendingCount');
+
+            // Add Emergency Banner if needed
+            let bannerHTML = '';
+            if (emergencies.length > 0) {
+                bannerHTML = `
+                    <div class="emergency-banner">
+                        <div style="display: flex; align-items: center; gap: 0.75rem;">
+                            <span style="font-size: 1.5rem;">🚨</span>
+                            <div>
+                                <strong>Peringatan Darurat!</strong>
+                                <div style="font-size: 0.85rem; opacity: 0.9;">Terdapat ${emergencies.length} paket terkendala yang membutuhkan tindakan segera.</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            countEl.textContent = pending.length;
+            countEl.className = emergencies.length > 0 ? 'status-badge status-darurat' : 'status-badge status-pending';
+
+            // Insert banner before assignment container
+            const container = document.querySelector('.assignment-container');
+            let banner = document.getElementById('emergency-banner-view');
+            if (!banner) {
+                banner = document.createElement('div');
+                banner.id = 'emergency-banner-view';
+                container.parentNode.insertBefore(banner, container);
+            }
+            banner.innerHTML = bannerHTML;
+
+            selectedShipmentResi = null;
+            document.getElementById('availableCouriersList').innerHTML = `
+                <div class="empty-state">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>
+                    </svg>
+                    <p>Pilih paket dari daftar di sebelah kiri untuk melihat rekomendasi kurir yang sesuai.</p>
+                </div>
+            `;
+            document.getElementById('matchedAreaLabel').textContent = "Pilih paket untuk melihat kurir";
+
+            if (pending.length === 0) {
+                listEl.innerHTML = `
+                    <div class="empty-state">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M20 6L9 17l-5-5"/>
+                        </svg>
+                        <p>Semua paket telah ditugaskan.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            listEl.innerHTML = pending.map(s => {
+                const fullAddress = s.receiver ? s.receiver.address : s.destination;
+                const city = s.receiverCity || (s.destination && s.destination.includes(',') ? s.destination.split(',')[0].trim() : s.destination);
+                
+                return `
+                <div class="assignment-card ${s.status === 'darurat' ? 'status-darurat' : ''}" 
+                     id="card-${s.resiNumber}" 
+                     onclick="selectShipmentForAssignment('${s.resiNumber}')">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start;">
+                        <span class="card-resi">${s.resiNumber}</span>
+                        ${s.status === 'darurat' ? '<span style="font-size: 0.7rem; color: #be123c; font-weight: 700;">🚨 DARURAT</span>' : ''}
+                    </div>
+                    <div class="card-dest" style="display: flex; align-items: flex-start; gap: 0.75rem;">
+                        <button class="location-icon-btn" onclick="viewLocationOnMap(event, '${fullAddress}')" title="Deteksi Lokasi Penerima">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                        </button>
+                        <div>
+                            <div style="font-weight: 600; font-size: 0.85rem; color: var(--primary-blue);">${s.receiverCity || city}</div>
+                            <div style="font-size: 0.8rem; color: #64748b; line-height: 1.4;">${[s.receiverDistrict, s.receiverSubDistrict].filter(Boolean).join(' • ')}</div>
+                        </div>
+                    </div>
+                    <div style="font-size: 0.8rem; margin-top: 0.75rem; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; background: #f8fafc; padding: 0.75rem; border-radius: 8px;">
+                        <div><strong style="color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;">Pengirim</strong><div style="font-weight: 600; color: #334155;">${s.sender.name}</div></div>
+                        <div><strong style="color: #94a3b8; font-size: 0.65rem; text-transform: uppercase; letter-spacing: 0.05em;">Penerima</strong><div style="font-weight: 600; color: #334155;">${s.receiver.name}</div></div>
+                    </div>
+                    ${s.emergencyReport ? `
+                        <div style="margin-top: 0.5rem; padding: 0.5rem; background: rgba(190, 18, 60, 0.05); border-radius: 4px; font-size: 0.75rem; color: #be123c; border: 1px dashed #fecdd3;">
+                            <strong>Kendala:</strong> ${s.emergencyReport.type}
+                            <div style="opacity: 0.8; margin-top: 0.2rem;">${s.emergencyReport.description || 'Tanpa keterangan'}</div>
+                        </div>
+                    ` : ''}
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 0.75rem;">
+                        <span class="region-tag">${s.receiverProvince || 'Wilayah'}</span>
+                        <span class="card-service ${s.status === 'darurat' ? 'status-darurat' : ''}">${s.serviceType || s.service || 'Regular'}</span>
+                    </div>
+                </div>
+            `;}).join('');
+        }
+
+        async function selectShipmentForAssignment(resi) {
+            selectedShipmentResi = resi;
+
+            // UI Update
+            document.querySelectorAll('.assignment-card').forEach(c => c.classList.remove('selected'));
+            document.getElementById(`card-${resi}`).classList.add('selected');
+
+            const shipments = getShipments();
+            const shipment = shipments.find(s => s.resiNumber === resi);
+            if (!shipment) return;
+
+            const courierListEl = document.getElementById('availableCouriersList');
+            courierListEl.innerHTML = '<p style="text-align:center; padding: 2rem;">Mencari kurir yang sesuai...</p>';
+
+            // Extract the city/regency name from the destination address
+            // Priority: shipment.receiverCity (new) -> shipment.receiver.city (old) -> destination string
+            let city = shipment.receiverCity || 
+                       (shipment.receiver && shipment.receiver.city) || 
+                       (shipment.destination && shipment.destination.includes(',') ? shipment.destination.split(',')[0].trim() : shipment.destination);
+
+            // Cleanup city name for better matching (remove KABUPATEN/KOTA/KEC)
+            const cleanCityName = (name) => {
+                if (!name) return "";
+                return name.toUpperCase()
+                    .replace('KABUPATEN ', '')
+                    .replace('KOTA ', '')
+                    .replace('KAB. ', '')
+                    .replace('KECAMATAN ', '')
+                    .replace('KEC. ', '')
+            };
+
+            const targetCityClean = cleanCityName(city);
+            const targetAreaClean = cleanCityName(shipment.receiverSubDistrict);
+
+            document.getElementById('matchedAreaLabel').textContent = `Menampilkan kurir di wilayah: ${city}${shipment.receiverSubDistrict ? ' (' + shipment.receiverSubDistrict + ')' : ''}`;
+
+            // Get couriers from data-manager
+            let allCouriers = getKurirsData();
+
+            // AUTOMATIC ACTIVATION: Activate couriers in the destination city
+            let activationChanged = false;
+            allCouriers.forEach((k, idx) => {
+                const kCityClean = cleanCityName(k.outletCity);
+                if ((kCityClean === targetCityClean || kCityClean.includes(targetCityClean) || targetCityClean.includes(kCityClean)) && (k.status === 'Offline' || k.accountStatus === 'Nonaktif')) {
+                    allCouriers[idx].status = 'Aktif';
+                    allCouriers[idx].accountStatus = 'Aktif';
+                    activationChanged = true;
+                }
+            });
+
+            if (activationChanged) {
+                saveKurirsData(allCouriers);
+                allCouriers = getKurirsData();
+            }
+
+            const matchedCouriers = allCouriers.map(k => {
+                const kCityClean = cleanCityName(k.outletCity);
+                const kAreaClean = cleanCityName(k.area);
+                
+                const cityMatch = targetCityClean && (kCityClean === targetCityClean || kCityClean.includes(targetCityClean) || targetCityClean.includes(kCityClean));
+                const areaMatch = targetAreaClean && (kAreaClean === targetAreaClean || kAreaClean.includes(targetAreaClean) || targetAreaClean.includes(kAreaClean));
+                
+                return { ...k, cityMatch, areaMatch };
+            }).filter(k => k.cityMatch || k.areaMatch);
+
+            // Sort matched couriers: 
+            // 1. Area Match (Nearest)
+            // 2. Status Aktif
+            // 3. Current Load (Lowest first)
+            const displayCouriers = matchedCouriers.sort((a, b) => {
+                if (a.areaMatch && !b.areaMatch) return -1;
+                if (!a.areaMatch && b.areaMatch) return 1;
+                if (a.status === 'Aktif' && b.status !== 'Aktif') return -1;
+                if (a.status !== 'Aktif' && b.status === 'Aktif') return 1;
+                return a.currentPackages - b.currentPackages;
+            }).slice(0, 10);
+
+            if (displayCouriers.length === 0) {
+                courierListEl.innerHTML = `
+
+                    <div class="empty-state">
+                        <p>Tidak ada kurir aktif ditemukan untuk wilayah ini.</p>
+                    </div>
+                `;
+                return;
+            }
+
+            courierListEl.innerHTML = displayCouriers.map(k => {
+                const statusColor = k.status === 'Aktif' ? '#10b981' : k.status === 'Sedang Mengantar' ? '#3b82f6' : '#9ca3af';
+                const isAvailable = k.status === 'Aktif' || k.status === 'Online' || k.status === 'Outlet';
+
+                return `
+                    <div class="courier-card">
+                        <div class="courier-info">
+                            <div class="courier-name">${k.shortName}</div>
+                            <div class="courier-area">${k.outlet} • ${k.area}</div>
+                            <div class="courier-stats">
+                                <span class="stat-badge">
+                                    <span class="status-dot" style="background: ${statusColor}"></span>
+                                    ${k.status}
+                                </span>
+                                <span class="stat-badge">
+                                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                                    ${k.currentPackages} Item
+                                </span>
+                            </div>
+                            <div style="margin-top: 0.4rem; display: flex; gap: 0.3rem;">
+                                ${(k.services || ['Reguler']).map(serv => `<span style="font-size: 0.65rem; background: #eef2ff; color: #4338ca; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: 600;">${serv}</span>`).join('')}
+                            </div>
+                        </div>
+                        <button class="btn-assign" onclick="assignCourier('${resi}', '${k.id}')">
+                            Tugaskan
+                        </button>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function assignCourier(resi, courierId) {
+            const shipments = getShipments();
+            const index = shipments.findIndex(s => s.resiNumber === resi);
+
+            if (index !== -1) {
+                const kurirs = getKurirsData();
+                const kurir = kurirs.find(k => k.id === courierId);
+                const courierName = kurir ? kurir.name : courierId;
+
+                shipments[index].status = 'transit'; // Change status to transit
+                shipments[index].courier = courierId; // STORE ID FOR DASHBOARD CONNECTION
+                shipments[index].assignedDate = new Date().toISOString();
+
+                // Extract recipient city for tracking location
+                const destParts = shipments[index].destination.split(',');
+                const recipientCity = destParts[destParts.length - 1].trim();
+                const trackingLocation = `Outlet OneExpress ${recipientCity}`;
+
+                // Add history/tracking
+                if (typeof addTrackingUpdate === 'function') {
+                    addTrackingUpdate(resi, 'Paket telah ditugaskan ke kurir ' + courierName, trackingLocation);
+                }
+
+                saveShipments(shipments);
+
+                // Match courier by ID and update status
+                const kIdx = kurirs.findIndex(k => k.id === courierId);
+                if (kIdx !== -1) {
+                    kurirs[kIdx].status = 'Sedang Mengantar';
+                    kurirs[kIdx].currentPackages += 1;
+                    kurirs[kIdx].deliveries += 1;
+                    saveKurirsData(kurirs);
+                }
+
+                showNotification(`Paket ${resi} berhasil ditugaskan ke ${courierName}`, 'success');
+
+                // Refresh views
+                loadAssignmentView();
+            }
+        }
+
+        /**
+         * AUTOMATIC LOGIC:
+         * Activates couriers who match the area of any unassigned shipments.
+         */
+        function autoActivateCouriers(pendingShipments) {
+            if (pendingShipments.length === 0) return;
+
+            const kurirs = getKurirsData();
+            let changed = false;
+
+            // Get unique cities from pending shipments
+            const citiesWithShipments = [...new Set(pendingShipments.map(s => {
+                const parts = s.destination.split(',');
+                return parts[parts.length - 1].trim().toLowerCase();
+            }))];
+
+            // Also consider shipment origin
+            const originCities = [...new Set(pendingShipments.map(s => s.origin.toLowerCase()))];
+            const relevantCities = [...new Set([...citiesWithShipments, ...originCities])];
+
+            kurirs.forEach((k, idx) => {
+                const kCity = k.outletCity.toLowerCase();
+                const matchesAnyRelevantCity = relevantCities.some(city => kCity.includes(city) || city.includes(kCity));
+
+                // If it matches and courier is offline, wake them up (Activate)
+                if (matchesAnyRelevantCity && k.status === 'Offline') {
+                    kurirs[idx].status = 'Aktif';
+                    kurirs[idx].accountStatus = 'Aktif';
+                    changed = true;
+                }
+            });
+
+            if (changed) {
+                saveKurirsData(kurirs);
+                console.log('Automated Activation: Couriers in pending areas have been set to Aktif.');
+            }
+        }
+
+        /**
+         * LOCATION DETECTION: Opens Google Maps or Shows location info
+         */
+        function viewLocationOnMap(event, address) {
+            if (event) event.stopPropagation(); // Prevent selectShipmentForAssignment from firing
+            
+            if (!address || address === 'undefined') {
+                showNotification('Data alamat tidak lengkap untuk pelacakan.', 'error');
+                return;
+            }
+            
+            showNotification('Mendeteksi lokasi penerima...', 'info');
+            
+            // Open Google Maps in a new tab with the address
+            const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`;
+            window.open(mapsUrl, '_blank');
+        }
+
+        // --- UTILS ---
+
+        function getKurirName(id) {
+            if (!id) return null;
+            const kurirs = getKurirsData();
+            const k = kurirs.find(item => item.id === id);
+            return k ? k.name : id;
+        }
+
+        function viewDetail(resiNumber) {
+            window.location.href = `detail-pengiriman.html?resi=${resiNumber}`;
+        }
+
+        function editShipment(resiNumber) {
+            window.location.href = `form-pengiriman.html?edit=${resiNumber}`;
+        }
+
+        function deleteShipment(resiNumber) {
+            if (confirm(`Apakah Anda yakin ingin menghapus pengiriman dengan resi ${resiNumber}?`)) {
+                const shipments = getShipments();
+                const updatedShipments = shipments.filter(s => s.resiNumber !== resiNumber);
+                saveShipments(updatedShipments);
+
+                showNotification('Pengiriman berhasil dihapus', 'success');
+                loadShipments(); // Refresh table
+            }
+        }
+
+
+        // Load on page load
+        window.addEventListener('DOMContentLoaded', () => {
+            // Check auth
+            if (window.requireAuth) {
+                const user = requireAuth();
+                if (user) {
+                    document.getElementById('userName').textContent = user.role === 'admin' ? 'Admin' : 'Kurir';
+                    document.getElementById('userAvatar').textContent = user.role === 'admin' ? 'A' : 'K';
+                }
+            }
+
+            loadShipments();
+            initNotifications();
+
+            // Check if there's a filter from dashboard
+            const filter = localStorage.getItem('shipment_filter');
+            if (filter) {
+                document.getElementById('statusFilter').value = filter;
+                filterShipments();
+                localStorage.removeItem('shipment_filter');
+            }
+
+            // Check if we should open assignment directly
+            const openAssignment = new URLSearchParams(window.location.search).get('view');
+            if (openAssignment === 'assignment') {
+                const navBtn = document.querySelector('a[onclick*="assignment"]');
+                if (navBtn) switchView('assignment', navBtn);
+            }
+        });
+
+        // ===== NOTIFICATIONS LOGIC =====
+        function initNotifications() {
+            const notifBtn = document.getElementById('notifBtn');
+            const notifDropdown = document.getElementById('notifDropdown');
+            const notifBadge = document.getElementById('notifBadge');
+            const unreadCountEl = document.getElementById('unreadCount');
+            const notifList = document.getElementById('notifList');
+
+            if (!notifBtn || !notifDropdown) return;
+
+            notifBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                notifDropdown.classList.toggle('active');
+                renderNotifications();
+            });
+
+            document.addEventListener('click', () => {
+                notifDropdown.classList.remove('active');
+            });
+
+            notifDropdown.addEventListener('click', (e) => e.stopPropagation());
+
+            updateNotifBadge();
+            setInterval(updateNotifBadge, 5000);
+
+            function updateNotifBadge() {
+                const messages = JSON.parse(localStorage.getItem('oneexpress_messages') || '[]');
+                const msgUnread = messages.filter(m => !m.read).length;
+                const shipments = getShipments();
+                const emergencies = shipments.filter(s => s.status === 'darurat').length;
+                const totalUnread = msgUnread + emergencies;
+
+                if (totalUnread > 0) {
+                    notifBadge.textContent = totalUnread;
+                    notifBadge.style.display = 'block';
+                    if (emergencies > 0) {
+                        notifBadge.style.background = '#ef4444';
+                        unreadCountEl.textContent = `${emergencies} Darurat • ${msgUnread} Pesan`;
+                        unreadCountEl.style.color = '#ef4444';
+                    } else {
+                        notifBadge.style.background = 'var(--accent-orange)';
+                        unreadCountEl.textContent = `${msgUnread} pesan baru`;
+                        unreadCountEl.style.color = '#64748b';
+                    }
+                } else {
+                    notifBadge.style.display = 'none';
+                    unreadCountEl.textContent = `Tidak ada pesan baru`;
+                }
+            }
+
+            function renderNotifications() {
+                const messages = JSON.parse(localStorage.getItem('oneexpress_messages') || '[]');
+                const shipments = getShipments();
+                const emergencies = shipments.filter(s => s.status === 'darurat');
+
+                if (messages.length === 0 && emergencies.length === 0) {
+                    notifList.innerHTML = `<div class="notif-empty"><p style="padding: 2rem; text-align: center; color: #94a3b8;">Belum ada pesan masuk</p></div>`;
+                    return;
+                }
+
+                let html = '';
+                if (emergencies.length > 0) {
+                    html += emergencies.map(s => `
+                        <div class="notif-item unread" style="border-left: 4px solid #ef4444; background: #fff1f2;" onclick="switchView('assignment', document.querySelector('a[onclick*=\\'assignment\\']'))">
+                            <div class="notif-item-title" style="color: #be123c;">🚨 DARURAT: ${s.resiNumber}</div>
+                            <div class="notif-item-msg">Kendala terdeteksi pada pengiriman ke ${s.destination}.</div>
+                        </div>`).join('');
+                }
+
+                const sortedMessages = [...messages].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+                html += sortedMessages.map(m => `
+                    <div class="notif-item ${!m.read ? 'unread' : ''}" onclick="markAsRead('${m.id}')">
+                        <div class="notif-item-title">${m.name} - ${m.subject}</div>
+                        <div class="notif-item-msg">${m.message}</div>
+                        <div class="notif-item-time">${formatDate(m.timestamp)}</div>
+                    </div>`).join('');
+                notifList.innerHTML = html;
+            }
+        }
+
+        function markAsRead(msgId) {
+            const messages = JSON.parse(localStorage.getItem('oneexpress_messages') || '[]');
+            const index = messages.findIndex(m => m.id === msgId);
+            if (index !== -1) {
+                const m = messages[index];
+                if (!m.read) {
+                    messages[index].read = true;
+                    localStorage.setItem('oneexpress_messages', JSON.stringify(messages));
+                }
+                const modal = document.getElementById('msgModal');
+                const modalBody = document.getElementById('msgModalBody');
+                const modalFooter = document.getElementById('msgModalFooter');
+                modalBody.innerHTML = `
+                    <div class="msg-info-row"><span class="msg-info-label">Pengirim</span><span class="msg-info-value">${m.name}</span></div>
+                    <div class="msg-info-row"><span class="msg-info-label">Subjek</span><span class="msg-info-value" style="font-weight: 700; color: var(--primary-blue);">${m.subject}</span></div>
+                    <div class="msg-info-row"><span class="msg-info-label">Pesan</span><div class="msg-content-box">${m.message}</div></div>`;
+                modalFooter.innerHTML = `<button onclick="closeMsgModal()" class="btn-close-modal">Tutup</button>`;
+                modal.style.display = 'block';
+            }
+        }
+
+        function closeMsgModal() { document.getElementById('msgModal').style.display = 'none'; }
+        function formatDate(iso) { return new Date(iso).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }); }
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="receipt-generator.js"></script>
+</body>
+
+</html>

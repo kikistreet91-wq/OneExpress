@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detail Pengiriman - OneExpress</title>
+    <link rel="stylesheet" href="styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <style>
+        body {
+            background: #f5f5f5;
+            margin: 0;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        /* Topbar Selection Sync */
+        .topbar {
+            background: var(--primary-blue);
+            color: white;
+            padding: 1rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: var(--shadow-md);
+        }
+
+        .topbar .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        .topbar-left {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+        }
+
+        .topbar-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+
+        .topbar-nav {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .topbar-nav a {
+            color: white;
+            text-decoration: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 500;
+            font-size: 0.95rem;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .topbar-nav a:hover {
+            background: rgba(255, 255, 255, 0.12);
+            transform: translateY(-2px);
+            color: white;
+        }
+
+        .topbar-nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 6px;
+            left: 50%;
+            width: 0;
+            height: 2px;
+            background: var(--accent-orange);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        .topbar-nav a:hover::after,
+        .topbar-nav a.active::after {
+            width: 24px;
+        }
+
+        .topbar-nav a.active {
+            background: rgba(255, 255, 255, 0.18);
+            font-weight: 600;
+        }
+
+        .topbar-right {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .notification-icon {
+            position: relative;
+            cursor: pointer;
+            padding: 0.5rem;
+            border-radius: 50%;
+            transition: background 0.3s ease;
+        }
+
+        .notification-badge {
+            position: absolute;
+            top: 0;
+            right: 0;
+            background: var(--accent-orange);
+            color: white;
+            font-size: 0.7rem;
+            padding: 0.15rem 0.4rem;
+            border-radius: 10px;
+            font-weight: 600;
+            display: none;
+        }
+
+        .notification-dropdown {
+            position: absolute;
+            top: 100%;
+            right: -20px;
+            width: 350px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+            display: none;
+            margin-top: 1rem;
+            z-index: 1001;
+            overflow: hidden;
+            border: 1px solid #e5e7eb;
+        }
+
+        .notification-dropdown.active {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .notif-header {
+            padding: 1rem 1.25rem;
+            background: #f8fafc;
+            border-bottom: 1px solid #e5e7eb;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notif-header h4 {
+            font-size: 1rem;
+            color: var(--primary-blue);
+            margin: 0;
+        }
+
+        .notif-item {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+            text-align: left;
+        }
+
+        .notif-item:hover { background: #f8fafc; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .user-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: var(--accent-orange);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: white;
+        }
+
+        .btn-logout {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        /* Detail Container */
+        .detail-container {
+            background: white;
+            padding: 2rem;
+            border-radius: 8px;
+            box-shadow: 0 1px 3px rgba(26, 58, 82, 0.1);
+            margin: 1.5rem auto;
+            max-width: 1000px;
+        }
+
+        .detail-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding-bottom: 1.5rem;
+            border-bottom: 1px solid #e5e7eb;
+            margin-bottom: 2rem;
+        }
+
+        .resi-info h2 {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin: 0 0 0.5rem 0;
+            font-weight: 500;
+        }
+
+        .resi-number {
+            font-size: 1.75rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            margin: 0;
+        }
+
+        .detail-actions {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .btn-action {
+            padding: 0.65rem 1.25rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 500;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+        }
+
+        .btn-primary {
+            background: var(--primary-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #0f2a3d;
+        }
+
+        .btn-secondary {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .btn-secondary:hover {
+            background: #e5e7eb;
+        }
+
+        .status-badge {
+            padding: 0.5rem 1.25rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            display: inline-block;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-transit {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .status-delivered {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .info-section {
+            margin-bottom: 2rem;
+            padding-bottom: 2rem;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        .info-section:last-child {
+            border-bottom: none;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--primary-blue);
+            margin-bottom: 1.25rem;
+        }
+
+        .info-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+
+        .info-card {
+            background: #f8f9fa;
+            padding: 1.5rem;
+            border-radius: 6px;
+        }
+
+        .info-card h4 {
+            font-size: 0.875rem;
+            color: #6b7280;
+            margin: 0 0 0.75rem 0;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .info-card .name {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .info-card .detail {
+            color: #6b7280;
+            margin-bottom: 0.35rem;
+            font-size: 0.9rem;
+        }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .detail-item {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .detail-item label {
+            display: block;
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .detail-item .value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        .detail-item .value.highlight {
+            color: var(--accent-orange);
+            font-size: 1.25rem;
+        }
+
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 2.5rem;
+        }
+
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 9px;
+            top: 10px;
+            bottom: 10px;
+            width: 2px;
+            background: #e5e7eb;
+        }
+
+        .timeline-item {
+            position: relative;
+            padding-bottom: 2rem;
+        }
+
+        .timeline-item:last-child {
+            padding-bottom: 0;
+        }
+
+        .timeline-dot {
+            position: absolute;
+            left: -2.5rem;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: #10b981;
+            border: 3px solid white;
+            box-shadow: 0 0 0 2px #10b981;
+        }
+
+        .timeline-content {
+            background: #f8f9fa;
+            padding: 1rem;
+            border-radius: 6px;
+        }
+
+        .timeline-date {
+            font-size: 0.8rem;
+            color: #6b7280;
+            margin-bottom: 0.35rem;
+            font-weight: 500;
+        }
+
+        .timeline-status {
+            font-weight: 600;
+            color: #1f2937;
+            margin-bottom: 0.25rem;
+        }
+
+        .timeline-location {
+            font-size: 0.875rem;
+            color: #6b7280;
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Topbar -->
+    <div class="topbar">
+        <div class="container">
+            <div class="topbar-left">
+                <div class="topbar-brand">
+                    <img src="assets/logo besar.png" alt="OneExpress Logo" width="80" height="48"
+                        style="object-fit: contain;">
+                </div>
+                <nav class="topbar-nav">
+                    <a href="dashboard.html">Dashboard</a>
+                    <a href="operasional.html" class="active">Operasional</a>
+                    <a href="data-outlet.html">Data</a>
+                    <a href="laporan.html">Laporan</a>
+                    <a href="pengaturan.html">Pengaturan Sistem</a>
+                </nav>
+            </div>
+            <div class="topbar-right">
+                <div class="notification-icon" id="notifBtn">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                        <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+                    </svg>
+                    <span class="notification-badge" id="notifBadge">0</span>
+
+                    <div class="notification-dropdown" id="notifDropdown">
+                        <div class="notif-header">
+                            <h4>Pesan & Notifikasi</h4>
+                        </div>
+                        <div class="notif-list" id="notifList">
+                            <p style="padding: 1rem; text-align: center; color: #64748b;">Gunakan sidebar untuk navigasi cepat</p>
+                        </div>
+                    </div>
+                </div>
+                <div class="user-info">
+                    <div class="user-avatar" id="userAvatar">A</div>
+                    <span id="userName">Admin</span>
+                </div>
+                <button class="btn-logout" onclick="logout()">Keluar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div id="detailContent" class="detail-container">
+            <!-- Content will be loaded by JavaScript -->
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="data-manager.js"></script>
+    <script src="tracking.js"></script>
+    <script src="dashboard.js"></script>
+    <script src="receipt-generator.js"></script>
+    <script>
+        // Check authentication
+        const user = requireAuth();
+        if (user) {
+            document.getElementById('userName').textContent = user.role === 'admin' ? 'Admin' : 'Kurir';
+            document.getElementById('userAvatar').textContent = user.role === 'admin' ? 'A' : 'K';
+        }
+
+        function getKurirName(id) {
+            if (!id) return 'Belum ditugaskan';
+            const kurirs = getKurirsData();
+            const k = kurirs.find(item => item.id === id);
+            return k ? k.name : id;
+        }
+
+        // Get resi from URL
+        const urlParams = new URLSearchParams(window.location.search);
+        const resiNumber = urlParams.get('resi');
+
+        if (!resiNumber) {
+            window.location.href = 'operasional.html';
+        }
+
+        // Get shipment data
+        const shipments = getShipments();
+        const shipment = shipments.find(s => s.resiNumber === resiNumber);
+
+        if (!shipment) {
+            alert('Pengiriman tidak ditemukan!');
+            window.location.href = 'operasional.html';
+        }
+
+        // Render detail
+        const statusClass = shipment.status === 'terkirim' ? 'status-delivered' :
+            shipment.status === 'transit' ? 'status-transit' : 'status-pending';
+        const statusText = shipment.status === 'terkirim' ? 'Terkirim' :
+            shipment.status === 'transit' ? 'Dalam Perjalanan' : 'Menunggu';
+
+        document.getElementById('detailContent').innerHTML = `
+            <div class="detail-header">
+                <div class="resi-info">
+                    <h2>Nomor Resi</h2>
+                    <div class="resi-number">${shipment.resiNumber}</div>
+                </div>
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                    <span class="status-badge ${statusClass}">${statusText}</span>
+                    <div class="detail-actions">
+                        <button class="btn-action btn-primary" onclick="generateReceipt(${JSON.stringify(shipment).replace(/"/g, '&quot;')})">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="display: inline; vertical-align: middle; margin-right: 0.35rem;">
+                                <polyline points="6 9 6 2 18 2 18 9"></polyline>
+                                <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path>
+                                <rect x="6" y="14" width="12" height="8"></rect>
+                            </svg>
+                            Cetak Resi
+                        </button>
+                        <button class="btn-action btn-secondary" onclick="window.location.href='operasional.html'">
+                            Kembali
+                        </button>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3 class="section-title">Informasi Pengirim & Penerima</h3>
+                <div class="info-grid">
+                    <div class="info-card">
+                        <h4>Pengirim</h4>
+                        <div class="name">${shipment.sender.name}</div>
+                        <div class="detail">${shipment.sender.phone}</div>
+                        <div class="detail">${shipment.sender.address}</div>
+                    </div>
+                    <div class="info-card">
+                        <h4>Penerima</h4>
+                        <div class="name">${shipment.receiver.name}</div>
+                        <div class="detail">${shipment.receiver.phone}</div>
+                        <div class="detail">${shipment.receiver.address}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3 class="section-title">Detail Paket</h3>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Jenis Barang</label>
+                        <div class="value">${shipment.itemType}</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Berat Aktual</label>
+                        <div class="value">${shipment.weight} kg</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Berat Volumetrik</label>
+                        <div class="value">${shipment.volumetricWeight || (shipment.dimensions ? calculateVolumetricWeight(shipment.dimensions.l, shipment.dimensions.w, shipment.dimensions.h).toFixed(2) : '-')} kg</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Layanan</label>
+                        <div class="value">${(shipment.serviceType || shipment.service || 'Reguler').toUpperCase()}</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Kurir</label>
+                        <div class="value">${getKurirName(shipment.courier)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Biaya</label>
+                        <div class="value highlight">${formatCurrency(shipment.totalCost)}</div>
+                    </div>
+                    <div class="detail-item">
+                        <label>Status Pembayaran</label>
+                        <div class="value">${shipment.paymentStatus === 'lunas' ? '✓ Lunas' : 'Belum Dibayar'}</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="info-section">
+                <h3 class="section-title">Riwayat Pengiriman</h3>
+                <div class="timeline">
+                    ${shipment.history.map(item => `
+                        <div class="timeline-item">
+                            <div class="timeline-dot"></div>
+                            <div class="timeline-content">
+                                <div class="timeline-date">${item.date}</div>
+                                <div class="timeline-status">${item.status}</div>
+                                <div class="timeline-location">${item.location}${item.recipient ? ' - Diterima oleh: ' + item.recipient : ''}</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    </script>
+</body>
+
+</html>
